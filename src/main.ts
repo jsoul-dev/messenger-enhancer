@@ -179,7 +179,24 @@ new MutationObserver(() => {
 }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
 // Watch DOM child additions for SPA navigation, context menus, and lazy-loaded chat rows
+let syncMainGuard = false;
+const syncMainBeforePaint = () => {
+  if (syncMainGuard || !onMessages() || !state.settings.enabled) return;
+  syncMainGuard = true;
+  try {
+    tagLayout();
+    applyActiveChatAliases();
+    mountChatNoteButton();
+    mountInfoPanelActions();
+    mountComposerSnippetButton();
+  } finally {
+    syncMainGuard = false;
+  }
+};
+
 const observer = new MutationObserver((mutations) => {
+  if (syncMainGuard) return;
+
   if (location.pathname !== lastPath) {
     const wasOnMessages = lastPath.startsWith('/messages');
     lastPath = location.pathname;
@@ -191,10 +208,15 @@ const observer = new MutationObserver((mutations) => {
     if (!wasOnMessages && onMessages()) {
       resetPreloadDone();
     }
-    scheduleFull(180);
+    // Tag newly swapped chat/info cards synchronously before first paint to prevent width jump
+    syncMainBeforePaint();
+    scheduleFull(140);
     return;
   }
   if (!onMessages() || !state.settings.enabled) return;
+
+  let needMainSync = false;
+  let needLightSync = false;
 
   for (const m of mutations) {
     for (const node of m.addedNodes) {
@@ -203,15 +225,34 @@ const observer = new MutationObserver((mutations) => {
       tryEnhanceRowContextMenu(el);
       tryFixNativeComposerPopover(el);
       if (el.closest?.('[role="log"]')) continue;
+
       if (
-        el.matches?.('[role="row"], [role="navigation"], [role="main"], [role="tablist"], [role="feed"], article') ||
-        el.querySelector?.('[role="row"], [role="navigation"], [role="tablist"], [role="feed"]')
+        !needMainSync &&
+        el.closest?.('[role="main"]') &&
+        (el.matches?.('[role="main"], [role="region"]') ||
+          el.querySelector?.(
+            '[role="log"], h3, h2, [aria-label="Conversation information"], [aria-label="Chat Information"], [role="button"][aria-label="Search"], [role="textbox"]',
+          ))
       ) {
-        scheduleLight();
-        return;
+        needMainSync = true;
+      }
+
+      if (
+        !needLightSync &&
+        (el.matches?.(
+          '[role="row"], [role="navigation"], [role="main"], [role="tablist"], [role="feed"], article',
+        ) ||
+          el.querySelector?.(
+            '[role="row"], [role="navigation"], [role="tablist"], [role="feed"]',
+          ))
+      ) {
+        needLightSync = true;
       }
     }
   }
+
+  if (needMainSync) syncMainBeforePaint();
+  if (needLightSync) scheduleLight();
 });
 
 observer.observe(document.documentElement, {

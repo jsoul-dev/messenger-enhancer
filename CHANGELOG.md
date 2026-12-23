@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.7.4] - 2026-12-24
+
+### Fixed
+- Eliminated the right info panel width jump (and header action button pop-in) when switching chats by tagging newly mounted `[role="main"]` cards synchronously before the first paint.
+
 ## [2.7.3] - 2026-12-24
 
 ### Fixed
