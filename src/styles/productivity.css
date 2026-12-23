@@ -1,15 +1,17 @@
 /* --- 4. Custom Chat Folders Bar --- */
 .mg-folder-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 4px 14px 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  max-height: 112px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
   box-sizing: border-box;
   width: 100%;
 }
-.mg-folder-bar::-webkit-scrollbar { display: none; height: 0; }
 html:not(.mg-active) .mg-folder-bar,
 html.mg-mode-avatars .mg-folder-bar,
 html.mg-mode-hidden .mg-folder-bar,
@@ -19,10 +21,11 @@ html.mg-mode-hidden .mg-folder-bar,
 .mg-folder-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex: none;
-  height: 28px;
-  padding: 0 11px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
   background: color-mix(in srgb, var(--mg-surface-2, #1d202d) 78%, transparent);

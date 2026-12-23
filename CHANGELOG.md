@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.7.6] - 2026-12-24
+
+### Changed
+- Wrapped custom chat folder pills (`.mg-folder-bar`) onto stacked rows instead of horizontal scrolling so all folders remain immediately visible.
+
 ## [2.7.5] - 2026-12-24
 
 ### Fixed
