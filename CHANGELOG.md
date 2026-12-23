@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.8.2] - 2026-12-24
+
+### Added
+- Added confirmation dialogs (`confirmModal`) for all destructive actions: deleting folders, deleting/clearing private notes, deleting snippets, removing local aliases, resetting settings to defaults, pulling from GitHub Gist, and importing JSON backups.
+
 ## [2.8.1] - 2026-12-24
 
 ### Fixed

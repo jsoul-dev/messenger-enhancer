@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS } from '@/const';
 import { hooks } from '@/state/hooks';
 import { exportBundle, importBundle, saveCloud, saveSettings, state, store } from '@/state/store';
+import { confirmModal } from '@/ui/modal';
 import { cloudPull, cloudPush } from '@/utils/cloudSync';
 import { h, toast } from '@/utils/dom';
 import { makeToggleRow } from './helpers';
@@ -36,10 +37,17 @@ export function renderCloudTab(drawerBody: HTMLElement, rerender: () => void): v
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
-        importBundle(parsed, true);
-        hooks.applyAll();
-        rerender();
-        toast('Imported backup successfully');
+        confirmModal({
+          title: 'Import JSON Backup?',
+          message: `Import "${file.name}"? This will overwrite your current local settings, pins, folders, notes, aliases, and snippets.`,
+          confirmLabel: 'Import & Overwrite',
+          onConfirm: () => {
+            importBundle(parsed, true);
+            hooks.applyAll();
+            rerender();
+            toast('Imported backup successfully');
+          },
+        });
       } catch {
         toast('Invalid JSON backup file');
       }
@@ -106,7 +114,19 @@ export function renderCloudTab(drawerBody: HTMLElement, rerender: () => void): v
               state.cloud.gistToken = tokenInput.value.trim();
               state.cloud.gistId = gistIdInput.value.trim();
               saveCloud();
-              void cloudPull(false);
+              if (!state.cloud.gistToken || !state.cloud.gistId) {
+                void cloudPull(false);
+                return;
+              }
+              confirmModal({
+                title: 'Pull from GitHub Gist?',
+                message:
+                  'This will overwrite your current local settings, pins, folders, notes, aliases, and snippets with the backup stored in your GitHub Gist.',
+                confirmLabel: 'Pull & Overwrite',
+                onConfirm: () => {
+                  void cloudPull(false);
+                },
+              });
             },
           },
           'Pull from Cloud',
@@ -177,11 +197,19 @@ export function renderCloudTab(drawerBody: HTMLElement, rerender: () => void): v
             class: 'mg-btn',
             type: 'button',
             onClick: () => {
-              state.settings = { ...DEFAULT_SETTINGS };
-              saveSettings();
-              hooks.applyAll();
-              rerender();
-              toast('Settings reset to defaults');
+              confirmModal({
+                title: 'Reset All Settings to Defaults?',
+                message:
+                  'This will reset all theme, layout, and formatting preferences back to their default values. Your pins, folders, notes, aliases, and snippets will be kept.',
+                confirmLabel: 'Reset Defaults',
+                onConfirm: () => {
+                  state.settings = { ...DEFAULT_SETTINGS };
+                  saveSettings();
+                  hooks.applyAll();
+                  rerender();
+                  toast('Settings reset to defaults');
+                },
+              });
             },
           },
           'Reset Defaults',

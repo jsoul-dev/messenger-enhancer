@@ -39,3 +39,34 @@ export function openModal(title: string, contentNodes: HChild[]): void {
   modalBackdrop.replaceChildren(card);
   modalBackdrop.hidden = false;
 }
+
+export interface ConfirmOptions {
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+}
+
+export function confirmModal(opts: ConfirmOptions): void {
+  openModal(opts.title, [
+    h('small', { style: { color: 'var(--mg-text-muted)', lineHeight: '1.45' } }, opts.message),
+    h(
+      'div',
+      { class: 'mg-btn-row' },
+      h('button', { class: 'mg-btn', type: 'button', onClick: closeModal }, 'Cancel'),
+      h(
+        'button',
+        {
+          class: `mg-btn ${opts.danger !== false ? 'mg-bulk-btn-danger' : 'mg-btn-primary'}`,
+          type: 'button',
+          onClick: () => {
+            closeModal();
+            opts.onConfirm();
+          },
+        },
+        opts.confirmLabel || 'Confirm',
+      ),
+    ),
+  ]);
+}

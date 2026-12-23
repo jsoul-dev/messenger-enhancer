@@ -1,5 +1,6 @@
 import { hooks } from '@/state/hooks';
 import { saveNotes, state } from '@/state/store';
+import { confirmModal } from '@/ui/modal';
 import { h, isVisible, svgIcon, toast } from '@/utils/dom';
 import {
   displayNameOf,
@@ -135,9 +136,17 @@ export function openNotePopover(forceToggle = true): void {
             class: 'mg-btn mg-btn-sm',
             type: 'button',
             onClick: () => {
-              ta.value = '';
-              persistNote();
-              toast('Note cleared');
+              if (!ta.value.trim()) return;
+              confirmModal({
+                title: 'Clear Private Note?',
+                message: `Permanently clear your private note for "${shownName}"? This cannot be undone.`,
+                confirmLabel: 'Clear Note',
+                onConfirm: () => {
+                  ta.value = '';
+                  persistNote();
+                  toast('Note cleared');
+                },
+              });
             },
           },
           'Clear',

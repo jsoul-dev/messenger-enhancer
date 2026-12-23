@@ -690,7 +690,8 @@ export function initFormatterListeners(): void {
         notePopover &&
         !notePopover.hidden &&
         !notePopover.contains(target) &&
-        !targetEl?.closest?.('.mg-chat-note-btn')
+        !targetEl?.closest?.('.mg-chat-note-btn') &&
+        !targetEl?.closest?.('.mg-modal-backdrop')
       ) {
         closeNotePopover();
       }

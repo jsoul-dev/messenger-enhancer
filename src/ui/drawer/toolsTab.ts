@@ -11,6 +11,7 @@ import { mountChatNoteButton, openNotePopover } from '@/features/notes';
 import { insertTextIntoComposer, mountComposerSnippetButton } from '@/features/snippets';
 import { saveFolders, saveNotes, saveSettings, saveSnippets, state } from '@/state/store';
 import type { ToolsSubtab } from '@/typings';
+import { confirmModal } from '@/ui/modal';
 import { h, svgIcon, toast } from '@/utils/dom';
 import { applyUnicodeFont, getActiveAutoFormatSummary } from '@/utils/markdown';
 import { displayNameOf, getActiveComposerTextbox, getActiveThreadMeta } from '@/utils/messengerDom';
@@ -159,13 +160,23 @@ export function renderToolsTab(
                   type: 'button',
                   title: 'Delete folder',
                   onClick: () => {
-                    state.folders = state.folders.filter((x) => x.id !== f.id);
-                    if (state.activeFolderId === f.id) state.activeFolderId = '';
-                    saveFolders();
-                    renderFolderBar();
-                    renderFolderView();
-                    rerender();
-                    toast(`Deleted folder "${f.name}"`);
+                    const cnt = f.chats.length;
+                    confirmModal({
+                      title: `Delete folder "${f.name}"?`,
+                      message: cnt
+                        ? `This will permanently delete "${f.name}" and its ${cnt} assigned chat${cnt === 1 ? '' : 's'} (your Messenger chats themselves won't be affected).`
+                        : `This will permanently delete the empty folder "${f.name}".`,
+                      confirmLabel: 'Delete Folder',
+                      onConfirm: () => {
+                        state.folders = state.folders.filter((x) => x.id !== f.id);
+                        if (state.activeFolderId === f.id) state.activeFolderId = '';
+                        saveFolders();
+                        renderFolderBar();
+                        renderFolderView();
+                        rerender();
+                        toast(`Deleted folder "${f.name}"`);
+                      },
+                    });
                   },
                 },
                 svgIcon('trash', 14),
@@ -260,11 +271,19 @@ export function renderToolsTab(
                   type: 'button',
                   title: 'Delete note',
                   onClick: () => {
-                    delete state.notes[id];
-                    saveNotes();
-                    mountChatNoteButton();
-                    rerender();
-                    toast('Note deleted');
+                    const chatLabel = displayNameOf(id, n.name);
+                    confirmModal({
+                      title: 'Delete Private Note?',
+                      message: `Permanently delete your private note for "${chatLabel}"? This cannot be undone.`,
+                      confirmLabel: 'Delete Note',
+                      onConfirm: () => {
+                        delete state.notes[id];
+                        saveNotes();
+                        mountChatNoteButton();
+                        rerender();
+                        toast('Note deleted');
+                      },
+                    });
                   },
                 },
                 svgIcon('trash', 14),
@@ -373,7 +392,14 @@ export function renderToolsTab(
                   class: 'mg-mini-btn',
                   type: 'button',
                   title: 'Restore original name',
-                  onClick: () => setChatAlias({ id }, ''),
+                  onClick: () => {
+                    confirmModal({
+                      title: 'Remove Local Alias?',
+                      message: `Remove local alias "${a.alias}"${a.orig ? ` and restore "${a.orig}"` : ''}?`,
+                      confirmLabel: 'Remove Alias',
+                      onConfirm: () => setChatAlias({ id }, ''),
+                    });
+                  },
                 },
                 svgIcon('trash', 14),
               ),
@@ -495,10 +521,17 @@ export function renderToolsTab(
                     type: 'button',
                     title: 'Delete snippet',
                     onClick: () => {
-                      state.snippets = state.snippets.filter((x) => x.id !== sn.id);
-                      saveSnippets();
-                      rerender();
-                      toast(`Deleted ${sn.trigger}`);
+                      confirmModal({
+                        title: `Delete snippet "${sn.trigger}"?`,
+                        message: `Permanently delete the quick reply snippet "${sn.trigger}"? This cannot be undone.`,
+                        confirmLabel: 'Delete Snippet',
+                        onConfirm: () => {
+                          state.snippets = state.snippets.filter((x) => x.id !== sn.id);
+                          saveSnippets();
+                          rerender();
+                          toast(`Deleted ${sn.trigger}`);
+                        },
+                      });
                     },
                   },
                   svgIcon('trash', 14),
