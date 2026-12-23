@@ -1,7 +1,7 @@
 {
   "name": "messenger-enhancer",
-  "version": "2.4.1",
-  "description": "Themes, pinned chats, folders, notes, aliases, snippets, Markdown/Unicode formatting, bulk unsend, and Zen mode for Facebook Messenger.",
+  "version": "2.4.2",
+  "description": "Themes, pinned chats, folders, formatting, bulk unsend & Zen mode for Facebook Messenger.",
   "author": "jsoul-dev",
   "license": "MIT",
   "repository": {

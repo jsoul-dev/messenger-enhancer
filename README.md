@@ -2,7 +2,7 @@
 
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
 
-[![Version](https://img.shields.io/badge/version-2.4.1-ff4f9a?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/releases)
+[![Version](https://img.shields.io/badge/version-2.4.2-ff4f9a?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/releases)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-install-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
@@ -15,15 +15,13 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
 
 ## Installation
 
-Install a userscript manager first (**[Violentmonkey](https://violentmonkey.github.io/)** recommended; also compatible with Tampermonkey), then pick any install source below:
+Install a userscript manager first ([Violentmonkey](https://violentmonkey.github.io/) recommended; also compatible with Tampermonkey), then choose an install source:
 
-| Source | Install Link | Notes |
-| :--- | :--- | :--- |
-| **Greasy Fork** | **[Install from Greasy Fork](https://greasyfork.org/en/scripts/612549-messenger-enhancer)** | Recommended · Auto-synced from this repository |
-| **GitHub Direct (`dist` branch)** | **[Install `messenger-enhancer.user.js`](https://raw.githubusercontent.com/jsoul-dev/messenger-enhancer/dist/messenger-enhancer.user.js)** | 1-click direct install hosted on this repo |
-| **GitHub Releases** | **[Latest Release Download](https://github.com/jsoul-dev/messenger-enhancer/releases/latest/download/messenger-enhancer.user.js)** | Versioned release assets ([all releases](https://github.com/jsoul-dev/messenger-enhancer/releases)) |
+- **[Greasy Fork](https://greasyfork.org/en/scripts/612549-messenger-enhancer)** — Recommended, auto-synced from this repository
+- **[GitHub Direct Install](https://raw.githubusercontent.com/jsoul-dev/messenger-enhancer/dist/messenger-enhancer.user.js)** — 1-click install hosted on the `dist` branch
+- **[GitHub Releases](https://github.com/jsoul-dev/messenger-enhancer/releases/latest)** — Versioned builds ([direct `.user.js` download](https://github.com/jsoul-dev/messenger-enhancer/releases/latest/download/messenger-enhancer.user.js))
 
-After installing, visit **`https://www.facebook.com/messages`** and click the **Sparkle** icon next to Facebook's top-right account controls (or press `Alt+G`) to open the Settings drawer.
+After installing, open [facebook.com/messages](https://www.facebook.com/messages) and click the **Sparkle** icon next to Facebook's top-right account controls (or press `Alt+G`) to open Settings.
 
 ---
 
@@ -65,20 +63,18 @@ After installing, visit **`https://www.facebook.com/messages`** and click the **
 
 ## Keyboard Shortcuts
 
-| Shortcut | Action |
-| :--- | :--- |
-| `Alt + G` | Open / close Messenger Enhancer settings drawer |
-| `Alt + P` | Pin / unpin the currently open chat |
-| `Alt + C` | Cycle chat sidebar (`Full` → `Avatars` → `Hidden`) |
-| `Alt + T` | Toggle collapse chat filter tabs |
-| `Alt + I` | Toggle right conversation info panel |
-| `Alt + H` | Toggle Zen Mode (hide top Facebook navbar) |
-| `Alt + B` | Toggle Privacy Blur mode |
-| `Alt + N` | Open / close private note for the active chat |
-| `Alt + S` | Open quick reply snippets picker |
-| `Alt + F` | Open Markdown & Unicode Font formatter popover |
-| `Alt + X` | Toggle Bulk Unsend message select mode |
-| `Esc` | Close active modal, popover, select mode, or drawer |
+- `Alt + G` — Open / close Messenger Enhancer settings drawer
+- `Alt + P` — Pin / unpin the currently open chat
+- `Alt + C` — Cycle chat sidebar (`Full` → `Avatars` → `Hidden`)
+- `Alt + T` — Toggle collapse chat filter tabs
+- `Alt + I` — Toggle right conversation info panel
+- `Alt + H` — Toggle Zen Mode (hide top Facebook navbar)
+- `Alt + B` — Toggle Privacy Blur mode
+- `Alt + N` — Open / close private note for the active chat
+- `Alt + S` — Open quick reply snippets picker
+- `Alt + F` — Open Markdown & Unicode Font formatter popover
+- `Alt + X` — Toggle Bulk Unsend message select mode
+- `Esc` — Close active modal, popover, select mode, or drawer
 
 ---
 

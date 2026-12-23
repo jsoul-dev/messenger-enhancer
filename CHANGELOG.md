@@ -2,6 +2,12 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.4.2] - 2026-12-23
+
+### Changed
+- Shortened userscript `@description` metadata for cleaner display on Greasy Fork and GitHub.
+- Replaced Markdown tables in `README.md` with clean bullet lists for better readability on Greasy Fork.
+
 ## [2.4.1] - 2026-12-23
 
 ### Changed
