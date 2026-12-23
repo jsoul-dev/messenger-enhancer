@@ -16,10 +16,10 @@ export function initContextMenuTracking(): void {
     (e) => {
       if (!onMessages() || !state.settings.enabled) return;
       const menuTrigger = (e.target as Element | null)?.closest<HTMLElement>(
-        '[role="row"] [aria-haspopup="menu"]',
+        '[role="row"] [aria-haspopup="menu"], section[role="feed"] article [aria-haspopup="menu"]',
       );
       if (!menuTrigger) return;
-      const row = menuTrigger.closest('[role="row"]');
+      const row = menuTrigger.closest('[role="row"], article');
       const sidebar = row?.closest('[data-mg="sidebar"]');
       if (!row || !sidebar) return;
       const scope = getCommunityScope(sidebar);
@@ -142,9 +142,10 @@ export function tryEnhanceRowContextMenu(addedNode: Element): void {
     h('span', {}, hasAlias ? 'Edit local alias…' : 'Rename locally…'),
   );
 
+  const canFolder = (info.scope || 'inbox') === 'inbox' || (info.scope || '').startsWith('c:');
   const sep = h('div', { class: 'mg-menu-sep', role: 'separator' });
   listParent.insertBefore(sep, listParent.firstChild);
   listParent.insertBefore(btnAlias, sep);
-  if ((info.scope || 'inbox') === 'inbox') listParent.insertBefore(btnFolders, btnAlias);
-  listParent.insertBefore(btnPin, (info.scope || 'inbox') === 'inbox' ? btnFolders : btnAlias);
+  if (canFolder) listParent.insertBefore(btnFolders, btnAlias);
+  listParent.insertBefore(btnPin, canFolder ? btnFolders : btnAlias);
 }

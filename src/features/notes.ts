@@ -303,7 +303,7 @@ export function mountInfoPanelActions(): void {
       togglePin(meta);
       mountInfoPanelActions();
     }),
-    scope === 'inbox'
+    scope === 'inbox' || scope.startsWith('c:')
       ? makeAct('folder', folderCount ? `Folder (${folderCount})` : 'Folder', folderCount > 0, () => {
           openFolderAssignModal(meta);
         })

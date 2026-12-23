@@ -129,7 +129,7 @@ export function normalizeFolders(raw: unknown): ChatFolder[] {
         chatMap.set(id, {
           id,
           href: String(cr.href || `/messages/t/${id}/`),
-          name: String(cr.name || 'Chat'),
+          name: String(cr.name || 'Chat').replace(/^Conversation titled\s+/i, '').trim() || 'Chat',
           img: typeof cr.img === 'string' ? cr.img : '',
         });
       }

@@ -26,7 +26,7 @@ const SUBVIEW_GRID_LABELS = new Set(['Requests', 'Archived chats', 'Restricted a
 export function findVisibleGrid(sidebar: Element | null): HTMLElement | null {
   if (!sidebar) return null;
   const grids = [...sidebar.querySelectorAll<HTMLElement>('[role="grid"]')];
-  return grids.find(isVisible) || grids[0] || null;
+  return grids.find(isVisible) || null;
 }
 
 export function findVisibleTablist(sidebar: Element | null): HTMLElement | null {
@@ -358,12 +358,19 @@ export function tagLayout(): { sidebar?: HTMLElement | null; main?: HTMLElement 
 
 export function getSidebarRows(sidebar: Element | null): HTMLElement[] {
   if (!sidebar) return [];
+  const visFeed = [...sidebar.querySelectorAll<HTMLElement>('section[role="feed"]')].find(isVisible);
   const visGrid = findVisibleGrid(sidebar);
-  const root = visGrid || sidebar;
-  return [...root.querySelectorAll<HTMLElement>('[role="row"]')].filter((row) => {
-    if (!isVisible(row)) return false;
+  const root = visFeed || visGrid || sidebar;
+  const sel = visFeed ? '[role="row"], article' : '[role="row"]';
+  const seen = new Set<HTMLElement>();
+  return [...root.querySelectorAll<HTMLElement>(sel)].filter((row) => {
+    if (seen.has(row) || !isVisible(row)) return false;
+    // Skip outer article if it wraps an inner [role="row"]
+    if (row.tagName === 'ARTICLE' && row.querySelector('[role="row"]')) return false;
     const a = row.querySelector(THREAD_LINK_SEL);
-    return Boolean(a && parseThreadId(a.getAttribute('href')));
+    if (!a || !parseThreadId(a.getAttribute('href'))) return false;
+    seen.add(row);
+    return true;
   });
 }
 
@@ -469,24 +476,49 @@ export function findRowTitleSpan(
   return null;
 }
 
+export function extractAvatarSrc(container: Element | null | undefined, pickLast = false): string {
+  if (!container) return '';
+  const srcs: string[] = [];
+  for (const im of container.querySelectorAll('img')) {
+    if (isRealAvatarImg(im)) {
+      const s = im.getAttribute('src') || '';
+      if (s) srcs.push(s);
+    }
+  }
+  for (const svImg of container.querySelectorAll('svg image')) {
+    const s =
+      svImg.getAttribute('href') ||
+      svImg.getAttribute('xlink:href') ||
+      svImg.getAttributeNS('http://www.w3.org/1999/xlink', 'href') ||
+      '';
+    if (s.startsWith('http') || s.startsWith('data:')) srcs.push(s);
+  }
+  if (!srcs.length) return '';
+  return pickLast ? srcs[srcs.length - 1] : srcs[0];
+}
+
+export function cleanThreadTitle(raw: string): string {
+  return String(raw || '')
+    .replace(/^Conversation titled\s+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function extractRowInfo(row: Element, scope = 'inbox', commTitle = ''): RowInfo | null {
   const a = row.querySelector(THREAD_LINK_SEL);
   if (!a) return null;
-  const href = a.getAttribute('href') || '';
+  let href = a.getAttribute('href') || '';
   const id = parseThreadId(href);
   if (!id) return null;
 
-  const titleSpan = findRowTitleSpan(a, scope, commTitle);
-  const name = titleSpan ? textWithEmoji(titleSpan) : '';
+  // Preserve full /messages/c/<commId>/t/<threadId>/ URL for community channels
+  if (scope.startsWith('c:') && !COMM_CHANNEL_RE.test(href) && !id.startsWith('c:')) {
+    href = `/messages/c/${scope.slice(2)}/t/${id}/`;
+  }
 
-  // Pick only genuine avatar images (never 16px inline emoji <img> inside group titles!)
-  const realImgs = [...a.querySelectorAll('img')].filter(isRealAvatarImg);
-  const chosenImg = realImgs.length
-    ? scope.startsWith('c:')
-      ? realImgs[realImgs.length - 1]
-      : realImgs[0]
-    : null;
-  const img = chosenImg?.getAttribute('src') || '';
+  const titleSpan = findRowTitleSpan(a, scope, commTitle);
+  const name = cleanThreadTitle(titleSpan ? textWithEmoji(titleSpan) : '');
+  const img = extractAvatarSrc(a, scope.startsWith('c:'));
   return { id, scope, href, name: name || 'Chat', img, titleSpan };
 }
 
@@ -522,18 +554,27 @@ export function getActiveThreadMeta(): RowInfo | null {
     : null;
   if (match) {
     const info = extractRowInfo(match, scope, commTitle);
-    if (info) return info;
+    if (info) {
+      // Keep full community URL from location.pathname when opening a community channel
+      if (COMM_CHANNEL_RE.test(location.pathname) && !COMM_CHANNEL_RE.test(info.href)) {
+        info.href = location.pathname;
+      }
+      return info;
+    }
   }
   const hdrEl = document.querySelector('[data-mg="chat-header"]');
-  const h3 = hdrEl?.querySelector('h3') || document.querySelector('[role="main"] h3');
-  const name = h3
-    ? textWithEmoji(h3)
+  const infoCard = document.querySelector('[data-mg="info-card"]');
+  const headingEl =
+    hdrEl?.querySelector('h2, h3') ||
+    infoCard?.querySelector('h3, h2') ||
+    document.querySelector('[role="main"] h3, [role="main"] h2');
+  const rawName = headingEl
+    ? textWithEmoji(headingEl)
     : document.title
         .replace(/^\(\d+\)\s*/, '')
         .replace(/\s*[|·-]\s*Messenger.*$/i, '');
-  const img =
-    (hdrEl ? [...hdrEl.querySelectorAll('img')].find(isRealAvatarImg)?.getAttribute('src') : '') ||
-    '';
+  const name = cleanThreadTitle(rawName);
+  const img = extractAvatarSrc(hdrEl, scope.startsWith('c:')) || extractAvatarSrc(infoCard);
   return { id, scope, href: location.pathname, name: name || 'Chat', img };
 }
 

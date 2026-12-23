@@ -191,8 +191,8 @@ export function syncPinsAndRows(): void {
     if (!info) continue;
     tagRowAnatomy(row, info);
 
-    // Keep stored folder chat metadata (name/img/href) fresh automatically
-    if (scope === 'inbox' && state.folders.length) {
+    // Keep stored folder chat metadata (name/img/href) fresh across Inbox and Community scopes
+    if (canPinHere && state.folders.length) {
       for (const f of state.folders) {
         const entry = f.chats?.find((c) => c.id === info.id);
         if (entry) {
@@ -204,7 +204,10 @@ export function syncPinsAndRows(): void {
             entry.img = info.img;
             folderMetadataUpdated = true;
           }
-          if (info.href && entry.href !== info.href) {
+          // Never overwrite a valid community /messages/c/.../t/... URL with a plain /messages/t/... URL
+          const entryIsComm = entry.href.includes('/messages/c/');
+          const infoIsComm = info.href.includes('/messages/c/');
+          if (info.href && entry.href !== info.href && (!entryIsComm || infoIsComm)) {
             entry.href = info.href;
             folderMetadataUpdated = true;
           }

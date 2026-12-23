@@ -2,6 +2,13 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.7.2] - 2026-12-24
+
+### Fixed
+- Enabled adding Community channels to custom chat folders directly from the right info panel and row `…` menu.
+- Preserved full `/messages/c/<communityId>/t/<threadId>/` URLs for community channels in folders so clicking them loads properly instead of opening a blank `/messages/t/...` page.
+- Fixed community feed row discovery, `<svg><image>` avatar extraction, and stripped Facebook's screen-reader `"Conversation titled "` prefix from fallback titles.
+
 ## [2.7.1] - 2026-12-24
 
 ### Fixed
