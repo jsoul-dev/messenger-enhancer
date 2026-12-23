@@ -2,6 +2,12 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.5.0] - 2026-12-24
+
+### Changed
+- Switched Quick Reply Snippet triggers from `/` to `!` (e.g., `!brb`, `!ty`, `!gcash`) to eliminate all conflicts with Facebook Messenger's native `/` commands (`/silent`, `/ai`, etc.).
+- Automatically migrates existing saved `/` snippets (and imported backups / Gists) to `!` triggers on load.
+
 ## [2.4.4] - 2026-12-23
 
 ### Fixed

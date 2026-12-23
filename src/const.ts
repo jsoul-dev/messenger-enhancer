@@ -31,8 +31,8 @@ export const FOLDER_COLORS = [
 ] as const;
 
 export const DEFAULT_SNIPPETS: SnippetItem[] = [
-  { id: 'sn_brb', trigger: '/brb', text: 'Be right back!' },
-  { id: 'sn_ty', trigger: '/ty', text: 'Thank you so much!' },
+  { id: 'sn_brb', trigger: '!brb', text: 'Be right back!' },
+  { id: 'sn_ty', trigger: '!ty', text: 'Thank you so much!' },
 ];
 
 // Supports regular (/messages/t/), E2EE (/messages/e2ee/t/), Community folders (/messages/c/<id>/),

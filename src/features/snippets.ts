@@ -167,7 +167,7 @@ function renderSnippetPopup(items: SnippetItem[], anchorEl: Element | null, titl
         h(
           'small',
           { style: { padding: '8px 10px', color: 'var(--mg-text-muted)' } },
-          'No snippets yet. Click + Manage to create shortcuts like /email or /gcash.',
+          'No snippets yet. Click + Manage to create shortcuts like !email or !gcash.',
         ),
       ];
 
@@ -218,7 +218,7 @@ export function checkComposerSlashTrigger(tb: HTMLElement | null): void {
     return;
   }
   const textBefore = (sel.anchorNode.nodeValue || '').slice(0, sel.anchorOffset);
-  const match = textBefore.match(/(?:^|\s)(\/[a-zA-Z0-9_-]*)$/);
+  const match = textBefore.match(/(?:^|\s)(![a-zA-Z0-9_-]*)$/);
   if (!match) {
     closeSnippetPopup();
     return;
@@ -226,11 +226,6 @@ export function checkComposerSlashTrigger(tb: HTMLElement | null): void {
 
   const query = match[1].toLowerCase();
   const nativeOpen = hasNativeComposerPopup(tb);
-  // Don't pop over Messenger's native command menu (e.g. /silent) on a bare "/"
-  if (query === '/' && nativeOpen) {
-    closeSnippetPopup();
-    return;
-  }
 
   const matched = state.snippets.filter((s) => s.trigger.startsWith(query));
   if (!matched.length) {
@@ -337,7 +332,7 @@ export function mountComposerSnippetButton(): void {
       {
         class: 'mg-snippet-btn',
         type: 'button',
-        title: 'Quick Reply Snippets (Alt+S or type /)',
+        title: 'Quick Reply Snippets (Alt+S or type !)',
         'aria-label': 'Quick Reply Snippets',
         onMouseDown: (e: MouseEvent) => {
           e.preventDefault();

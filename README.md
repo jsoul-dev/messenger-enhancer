@@ -2,7 +2,7 @@
 
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
 
-[![Version](https://img.shields.io/badge/version-2.4.4-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
+[![Version](https://img.shields.io/badge/version-2.5.0-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-install-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
@@ -44,7 +44,7 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
 - **Custom Chat Folders**: Create color-coded filter pills (*School, Work, Friends*, etc.) in the sidebar and assign chats via the `…` menu or right info panel.
 - **Per-Chat Private Notes (`Alt+N`)**: Auto-saving private scratchpad anchored directly to each chat header (with an accent indicator dot and Privacy Blur support).
 - **Local Custom Chat Aliases**: Locally rename any DM or group chat across the sidebar, tooltips, pinned cards, chat header, and right info panel without notifying anyone.
-- **Quick Reply Snippets (`Alt+S` or `/`)**: Save reusable `/shortcuts` (e.g., `/email`, `/brb`) — type `/` in the composer + `Tab`/`Enter` to expand directly into Lexical, or click the `⚡` button.
+- **Quick Reply Snippets (`Alt+S` or `!`)**: Save reusable `!shortcuts` (e.g., `!email`, `!brb`) — type `!` in the composer + `Tab`/`Enter` to expand directly into Lexical with zero conflict with Messenger's `/silent` commands, or click the `⚡` button.
 - **Messenger Markdown & Unicode Text Fonts (`Alt+F` or `Aa`)**:
   - **Highlight-to-Format Toolbar**: Format selected text with Messenger's 5 official Markdown formats (`*Bold*`, `_Italic_`, `~Strikethrough~`, `` `Monospace` ``, ```` ```Code Block``` ```` — respecting Messenger's canonical `~*_text_*~` nesting order) or **12 Unicode text fonts** that render across Web, iOS, and Android.
   - **Auto-Format on Send**: Combine up to **1 Markdown format + 1 Unicode font** automatically on `Enter` or Send click while keeping URLs intact.

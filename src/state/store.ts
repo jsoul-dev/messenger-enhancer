@@ -204,10 +204,12 @@ export function normalizeSnippets(raw: unknown): SnippetItem[] {
     if (!item || typeof item !== 'object') continue;
     const s = item as Record<string, unknown>;
     if (!s.trigger || typeof s.text !== 'string') continue;
-    let trig = String(s.trigger).trim().toLowerCase();
+    let trig = String(s.trigger).trim().toLowerCase().replace(/\s+/g, '');
     if (!trig) continue;
-    if (!trig.startsWith('/')) trig = '/' + trig;
-    trig = trig.replace(/\s+/g, '');
+    // Auto-migrate legacy "/" snippet prefixes to "!" so they never conflict with Messenger's /silent
+    if (trig.startsWith('/')) trig = '!' + trig.slice(1);
+    else if (!trig.startsWith('!')) trig = '!' + trig;
+    if (trig.length < 2) continue;
     if (seen.has(trig)) continue;
     seen.add(trig);
     out.push({

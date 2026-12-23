@@ -420,7 +420,7 @@ export function renderToolsTab(
     const trigInput = h('input', {
       class: 'mg-input',
       type: 'text',
-      placeholder: 'Shortcut (e.g. /email, /gcash, /addr)',
+      placeholder: 'Shortcut (e.g. !email, !gcash, !addr)',
     });
     const bodyInput = h('textarea', {
       class: 'mg-textarea',
@@ -430,11 +430,12 @@ export function renderToolsTab(
     const saveNewSnippet = () => {
       let trig = trigInput.value.trim().toLowerCase().replace(/\s+/g, '');
       const body = bodyInput.value;
-      if (!trig || !body.trim()) {
-        toast('Enter both a /shortcut and reply text');
+      if (trig.startsWith('/')) trig = '!' + trig.slice(1);
+      else if (trig && !trig.startsWith('!')) trig = '!' + trig;
+      if (!trig || trig.length < 2 || !body.trim()) {
+        toast('Enter both a !shortcut and reply text');
         return;
       }
-      if (!trig.startsWith('/')) trig = '/' + trig;
       const existing = state.snippets.find((s) => s.trigger === trig);
       if (existing) existing.text = body;
       else state.snippets.push({ id: 'sn_' + Date.now().toString(36), trigger: trig, text: body });
@@ -521,7 +522,7 @@ export function renderToolsTab(
           h(
             'small',
             { style: { color: 'var(--mg-text-muted)' } },
-            'No snippets yet. Type /shortcut in any chatbox or click the ⚡ button to expand.',
+            'No snippets yet. Type !shortcut in any chatbox or click the ⚡ button to expand.',
           ),
         ];
 
@@ -541,7 +542,7 @@ export function renderToolsTab(
         h(
           'small',
           { style: { color: 'var(--mg-text-muted)' } },
-          'Type / in the message box + Tab/Enter, or press Alt+S / click ⚡.',
+          'Type ! in the message box + Tab/Enter, or press Alt+S / click ⚡.',
         ),
         ...snList,
       ),
