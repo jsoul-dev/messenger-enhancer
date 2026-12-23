@@ -2,6 +2,7 @@ import { THREAD_LINK_SEL } from '@/const';
 import { hooks } from '@/state/hooks';
 import { saveFolders, savePins, state } from '@/state/store';
 import type { PinItem, RowInfo } from '@/typings';
+import { confirmModal } from '@/ui/modal';
 import { h, svgIcon, toast } from '@/utils/dom';
 import {
   displayNameOf,
@@ -74,19 +75,36 @@ export function togglePin(info: Partial<RowInfo> | PinItem | null | undefined): 
   const scope = info.scope || 'inbox';
   const idx = state.pins.findIndex((p) => p.id === info.id && (p.scope || 'inbox') === scope);
   if (idx >= 0) {
-    const removed = state.pins.splice(idx, 1)[0];
-    toast(`Unpinned ${removed.name}`);
-  } else {
-    state.pins.unshift({
-      id: info.id,
-      scope,
-      href: info.href || `/messages/t/${info.id}/`,
-      name: info.name || 'Chat',
-      img: info.img || '',
-      pinnedAt: Date.now(),
+    const target = state.pins[idx];
+    const shownName = displayNameOf(target.id, target.name);
+    confirmModal({
+      title: 'Unpin Chat?',
+      message: `Remove "${shownName}" from your pinned chats?`,
+      confirmLabel: 'Unpin',
+      onConfirm: () => {
+        const curIdx = state.pins.findIndex(
+          (p) => p.id === target.id && (p.scope || 'inbox') === scope,
+        );
+        if (curIdx < 0) return;
+        const removed = state.pins.splice(curIdx, 1)[0];
+        toast(`Unpinned ${displayNameOf(removed.id, removed.name)}`);
+        savePins();
+        syncPinsAndRows();
+        hooks.mountInfoPanelActions();
+        hooks.refreshDrawer();
+      },
     });
-    toast(`Pinned ${info.name || 'Chat'}`);
+    return;
   }
+  state.pins.unshift({
+    id: info.id,
+    scope,
+    href: info.href || `/messages/t/${info.id}/`,
+    name: info.name || 'Chat',
+    img: info.img || '',
+    pinnedAt: Date.now(),
+  });
+  toast(`Pinned ${displayNameOf(info.id, info.name || 'Chat')}`);
   savePins();
   syncPinsAndRows();
   hooks.mountInfoPanelActions();

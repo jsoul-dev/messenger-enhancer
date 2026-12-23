@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.8.3] - 2026-12-24
+
+### Added
+- Added confirmation modal before unpinning a chat (from Settings → Pins, ghost rows, right info panel, `…` menu, or `Alt+P`).
+
 ## [2.8.2] - 2026-12-24
 
 ### Added
