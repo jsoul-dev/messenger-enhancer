@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.8.4] - 2026-12-24
+
+### Added
+- Added confirmation modal before removing a chat via the hover `×` button in a folder view.
+
 ## [2.8.3] - 2026-12-24
 
 ### Added

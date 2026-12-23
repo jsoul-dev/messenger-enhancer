@@ -2,7 +2,7 @@
 
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
 
-[![Version](https://img.shields.io/badge/version-2.8.3-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
+[![Version](https://img.shields.io/badge/version-2.8.4-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-install-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)

@@ -2,7 +2,7 @@ import { FOLDER_COLORS, THREAD_LINK_SEL } from '@/const';
 import { hooks } from '@/state/hooks';
 import { saveFolders, state } from '@/state/store';
 import type { FolderChat, RowInfo } from '@/typings';
-import { openModal } from '@/ui/modal';
+import { confirmModal, openModal } from '@/ui/modal';
 import {
   displayNameOf,
   findVisibleGrid,
@@ -242,7 +242,12 @@ export function renderFolderView(): void {
             onClick: (e: MouseEvent) => {
               e.preventDefault();
               e.stopPropagation();
-              toggleChatInFolder(activeFolder.id, c);
+              confirmModal({
+                title: `Remove from "${activeFolder.name}"?`,
+                message: `Remove "${shownName}" from the "${activeFolder.name}" folder? Your Messenger chat itself won't be affected.`,
+                confirmLabel: 'Remove',
+                onConfirm: () => toggleChatInFolder(activeFolder.id, c),
+              });
             },
           },
           svgIcon('close', 14),
