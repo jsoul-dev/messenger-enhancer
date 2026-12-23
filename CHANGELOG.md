@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.6.1] - 2026-12-24
+
+### Changed
+- Changed default **Right Info Panel Width** from `340px` to `350px`.
+
 ## [2.6.0] - 2026-12-24
 
 ### Added

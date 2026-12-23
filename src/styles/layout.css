@@ -182,10 +182,10 @@ html.mg-active.mg-mode-hidden [data-mg="sidebar"] {
 
 /* --- Right Info Panel Width & Hide --- */
 html.mg-active:not(.mg-hide-info) [data-mg="info-card"] {
-  width: var(--mg-info-width, 340px) !important;
-  min-width: var(--mg-info-width, 340px) !important;
-  max-width: var(--mg-info-width, 340px) !important;
-  flex: 0 0 var(--mg-info-width, 340px) !important;
+  width: var(--mg-info-width, 350px) !important;
+  min-width: var(--mg-info-width, 350px) !important;
+  max-width: var(--mg-info-width, 350px) !important;
+  flex: 0 0 var(--mg-info-width, 350px) !important;
 }
 html.mg-active:not(.mg-hide-info) [data-mg="info-card"] > div,
 html.mg-active:not(.mg-hide-info) [data-mg="info-card"] [data-mg-scroll="info"] {
