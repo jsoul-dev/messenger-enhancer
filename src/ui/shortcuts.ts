@@ -22,8 +22,8 @@ import { state } from '@/state/store';
 import { cycleListMode, toggleSetting } from '@/ui/controls';
 import { closeDrawer, isDrawerOpen, openDrawer, toggleDrawer } from '@/ui/drawer';
 import { closeModal, isModalOpen } from '@/ui/modal';
-import { applyCombinedAutoFormat } from '@/utils/markdown';
-import { onMessages } from '@/utils/messengerDom';
+import { applyCombinedAutoFormat, isBareSlashCommand } from '@/utils/markdown';
+import { hasNativeComposerPopup, onMessages } from '@/utils/messengerDom';
 
 export function initShortcutsAndMenu(): void {
   window.addEventListener(
@@ -47,9 +47,13 @@ export function initShortcutsAndMenu(): void {
         const tb = (e.target as Element | null)?.closest<HTMLElement>(
           '[role="textbox"][contenteditable="true"]',
         );
-        if (tb && tb.closest('[role="main"]')) {
+        if (tb && tb.closest('[role="main"]') && !hasNativeComposerPopup(tb)) {
           const raw = getComposerPlainText(tb);
-          if (raw.trim() && applyCombinedAutoFormat(raw, true) !== raw) {
+          if (
+            raw.trim() &&
+            !isBareSlashCommand(raw) &&
+            applyCombinedAutoFormat(raw, true) !== raw
+          ) {
             e.preventDefault();
             e.stopPropagation();
             closeFormatBar();

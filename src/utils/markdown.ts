@@ -185,9 +185,38 @@ export function applyFormatStyle(text: string, styleId: string, isAutoSend = fal
   return text;
 }
 
+const BARE_SLASH_CMD_RE = /^\s*\/[a-zA-Z0-9_-]*\s*$/;
+const LEADING_SLASH_CMD_RE = /^(\s*\/[a-zA-Z][a-zA-Z0-9_-]*[ \t]+)([\s\S]+)$/;
+
+export function isBareSlashCommand(text: string): boolean {
+  return Boolean(text && BARE_SLASH_CMD_RE.test(text));
+}
+
+export function splitLeadingSlashCommand(text: string): { prefix: string; body: string } | null {
+  const m = text.match(LEADING_SLASH_CMD_RE);
+  if (!m || !m[2].trim()) return null;
+  return { prefix: m[1], body: m[2] };
+}
+
 // Apply BOTH selected Unicode Font (first) AND selected Messenger Markdown (second) together!
 export function applyCombinedAutoFormat(text: string, isAutoSend = true): string {
   if (!text || !text.trim()) return text;
+  if (isAutoSend) {
+    // Never format a bare slash command (e.g. "/si", "/silent", "/shrug")
+    if (isBareSlashCommand(text)) return text;
+    // Preserve leading Messenger slash commands (e.g. "/silent hello" -> "/silent *hello*")
+    const split = splitLeadingSlashCommand(text);
+    if (split) {
+      let bodyOut = split.body;
+      if (state.settings.autoFormatFont) {
+        bodyOut = applyFormatStyle(bodyOut, state.settings.autoFormatFont, true);
+      }
+      if (state.settings.autoFormatMd) {
+        bodyOut = applyFormatStyle(bodyOut, state.settings.autoFormatMd, true);
+      }
+      return split.prefix + bodyOut;
+    }
+  }
   let out = text;
   if (state.settings.autoFormatFont) {
     out = applyFormatStyle(out, state.settings.autoFormatFont, isAutoSend);

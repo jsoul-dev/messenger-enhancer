@@ -527,3 +527,35 @@ export function getActiveComposerTextbox(): HTMLElement | null {
     ) || document.querySelector<HTMLElement>('[role="main"] [role="textbox"][contenteditable="true"]')
   );
 }
+
+export function findNativeComposerPopup(tb: HTMLElement | null): HTMLElement | null {
+  if (!tb) return null;
+  const controlsId = tb.getAttribute('aria-controls');
+  if (controlsId) {
+    const ctrlEl = document.getElementById(controlsId);
+    if (ctrlEl && isVisible(ctrlEl)) return ctrlEl;
+  }
+  const tbRect = tb.getBoundingClientRect();
+  for (const pop of document.querySelectorAll<HTMLElement>(
+    '[role="listbox"]:not(.mg-snippet-popup)',
+  )) {
+    if (!isVisible(pop)) continue;
+    const pr = pop.getBoundingClientRect();
+    if (
+      pr.bottom <= tbRect.bottom + 24 &&
+      pr.top >= tbRect.top - 420 &&
+      pr.left >= tbRect.left - 140 &&
+      pr.right <= tbRect.right + 260
+    ) {
+      return pop;
+    }
+  }
+  return null;
+}
+
+export function hasNativeComposerPopup(tb: HTMLElement | null): boolean {
+  if (!tb) return false;
+  if (tb.getAttribute('aria-expanded') === 'true') return true;
+  if (tb.getAttribute('aria-activedescendant')) return true;
+  return Boolean(findNativeComposerPopup(tb));
+}

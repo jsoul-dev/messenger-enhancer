@@ -8,8 +8,14 @@ import {
   applyFormatStyle,
   applyUnicodeFont,
   getActiveAutoFormatSummary,
+  isBareSlashCommand,
+  splitLeadingSlashCommand,
 } from '@/utils/markdown';
-import { getActiveComposerTextbox, onMessages } from '@/utils/messengerDom';
+import {
+  getActiveComposerTextbox,
+  hasNativeComposerPopup,
+  onMessages,
+} from '@/utils/messengerDom';
 import { closeNotePopover, getNotePopoverEl } from './notes';
 import {
   checkComposerSlashTrigger,
@@ -471,18 +477,70 @@ export function toggleFormatPopover(mode: 'composer' | 'selection' = 'composer')
   renderFormatPopover();
 }
 
+// Replace only the text AFTER a leading slash command (e.g. "/silent ") so any Lexical command node stays 100% intact!
+async function replaceComposerAfterPrefix(
+  tb: HTMLElement,
+  prefixLen: number,
+  formattedBody: string,
+): Promise<boolean> {
+  const walker = document.createTreeWalker(tb, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  let n: Node | null;
+  while ((n = walker.nextNode())) textNodes.push(n as Text);
+  if (!textNodes.length) return false;
+
+  let acc = 0;
+  let startNode: Text | null = null;
+  let startOffset = 0;
+  for (const tn of textNodes) {
+    const len = (tn.nodeValue || '').length;
+    if (acc + len >= prefixLen) {
+      startNode = tn;
+      startOffset = prefixLen - acc;
+      break;
+    }
+    acc += len;
+  }
+  if (!startNode) return false;
+
+  const endNode = textNodes[textNodes.length - 1];
+  const endOffset = (endNode.nodeValue || '').length;
+
+  tb.focus();
+  const sel = window.getSelection();
+  if (!sel) return false;
+  const range = document.createRange();
+  range.setStart(startNode, startOffset);
+  range.setEnd(endNode, endOffset);
+  if (range.collapsed) return false;
+  sel.removeAllRanges();
+  sel.addRange(range);
+  document.dispatchEvent(new Event('selectionchange'));
+  await sleep(24);
+  dispatchLexicalPaste(tb, formattedBody);
+  await sleep(24);
+  return true;
+}
+
 export async function triggerAutoFormatAndSend(
   tb: HTMLElement,
   sendBtn: HTMLElement | null = null,
 ): Promise<boolean> {
   const raw = getComposerPlainText(tb);
-  if (!raw.trim()) return false;
+  if (!raw.trim() || isBareSlashCommand(raw)) return false;
+
+  const slashSplit = splitLeadingSlashCommand(raw);
   const formatted = applyCombinedAutoFormat(raw, true);
   if (formatted === raw) return false;
 
   autoFormatSending = true;
   try {
-    await replaceEntireComposer(tb, formatted);
+    if (slashSplit) {
+      const formattedBody = formatted.slice(slashSplit.prefix.length);
+      await replaceComposerAfterPrefix(tb, slashSplit.prefix.length, formattedBody);
+    } else {
+      await replaceEntireComposer(tb, formatted);
+    }
     await sleep(35);
     const composer =
       tb.closest('[role="region"]') ||
@@ -538,9 +596,10 @@ export function initFormatterListeners(): void {
       const lbl = (sendBtn.getAttribute('aria-label') || '').toLowerCase();
       if (lbl.includes('voice') || lbl.includes('like')) return;
       const tb = getActiveComposerTextbox();
-      if (!tb) return;
+      if (!tb || hasNativeComposerPopup(tb)) return;
       const raw = getComposerPlainText(tb);
-      if (!raw.trim() || applyCombinedAutoFormat(raw, true) === raw) return;
+      if (!raw.trim() || isBareSlashCommand(raw) || applyCombinedAutoFormat(raw, true) === raw)
+        return;
       e.preventDefault();
       e.stopPropagation();
       void triggerAutoFormatAndSend(tb, sendBtn);

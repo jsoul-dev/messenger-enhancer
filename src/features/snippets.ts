@@ -3,7 +3,12 @@ import { state } from '@/state/store';
 import type { SlashContext, SnippetItem } from '@/typings';
 import { h, isVisible, sleep, svgIcon, toast } from '@/utils/dom';
 import { getActiveAutoFormatSummary } from '@/utils/markdown';
-import { getActiveComposerTextbox, onMessages } from '@/utils/messengerDom';
+import {
+  findNativeComposerPopup,
+  getActiveComposerTextbox,
+  hasNativeComposerPopup,
+  onMessages,
+} from '@/utils/messengerDom';
 
 let snippetBtn: HTMLButtonElement | null = null;
 let fmtBtn: HTMLButtonElement | null = null;
@@ -171,8 +176,10 @@ function renderSnippetPopup(items: SnippetItem[], anchorEl: Element | null, titl
   const ref = anchorEl || document.querySelector('[role="region"][aria-label="Thread composer"]');
   if (ref && isVisible(ref)) {
     const r = ref.getBoundingClientRect();
+    const nativePop = snippetSlashCtx ? findNativeComposerPopup(snippetSlashCtx.tb) : null;
+    const baseTop = nativePop ? Math.min(r.top, nativePop.getBoundingClientRect().top) : r.top;
     snippetPopup.style.left = `${Math.max(12, Math.min(window.innerWidth - 352, Math.round(r.left)))}px`;
-    snippetPopup.style.bottom = `${Math.max(12, Math.round(window.innerHeight - r.top + 8))}px`;
+    snippetPopup.style.bottom = `${Math.max(12, Math.round(window.innerHeight - baseTop + 8))}px`;
     snippetPopup.style.top = 'auto';
   }
   snippetPopup.hidden = false;
@@ -218,6 +225,13 @@ export function checkComposerSlashTrigger(tb: HTMLElement | null): void {
   }
 
   const query = match[1].toLowerCase();
+  const nativeOpen = hasNativeComposerPopup(tb);
+  // Don't pop over Messenger's native command menu (e.g. /silent) on a bare "/"
+  if (query === '/' && nativeOpen) {
+    closeSnippetPopup();
+    return;
+  }
+
   const matched = state.snippets.filter((s) => s.trigger.startsWith(query));
   if (!matched.length) {
     closeSnippetPopup();
@@ -239,11 +253,20 @@ export function checkComposerSlashTrigger(tb: HTMLElement | null): void {
   };
   if (prevQuery !== query) snippetActiveIdx = 0;
   const composer = tb.closest('[role="region"]') || tb;
-  renderSnippetPopup(matched, composer, 'Snippets · Tab/Enter to insert');
+  const label = nativeOpen ? 'Snippets · Tab to insert' : 'Snippets · Tab/Enter to insert';
+  renderSnippetPopup(matched, composer, label);
 }
 
 export function handleSnippetKeydown(e: KeyboardEvent): boolean {
   if (!snippetPopup || snippetPopup.hidden || !snippetMatches.length) return false;
+  const nativeOpen = Boolean(snippetSlashCtx && hasNativeComposerPopup(snippetSlashCtx.tb));
+
+  // If Messenger's native command menu (/silent, etc.) is ALSO open, yield Arrow/Enter to it
+  // and let Tab insert our snippet so neither menu hijacks the other!
+  if (nativeOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter')) {
+    return false;
+  }
+
   if (e.key === 'ArrowDown') {
     e.preventDefault();
     e.stopPropagation();

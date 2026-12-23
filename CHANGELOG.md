@@ -2,6 +2,13 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.4.4] - 2026-12-23
+
+### Fixed
+- Fixed Auto-Format on Send hijacking `Enter` when Messenger's native `/silent`, `@mention`, or command autocomplete popup is open (e.g. typing `/si` + `Enter`).
+- Preserved leading Messenger slash commands (`/silent `, etc.) untouched when Auto-Format on Send formats the message body.
+- Prevented `/` quick-reply snippet popup from overlapping or stealing `Enter` from Messenger's native `/silent` command menu.
+
 ## [2.4.3] - 2026-12-23
 
 ### Fixed
