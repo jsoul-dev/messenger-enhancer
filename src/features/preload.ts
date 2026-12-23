@@ -16,6 +16,7 @@ let lastSidebarScrollInput = 0;
 let preloadDone = false;
 let preloading = false;
 let preloadAbort = false;
+let preloadKeepScroll = false;
 
 export function isPreloading(): boolean {
   return preloading;
@@ -23,6 +24,14 @@ export function isPreloading(): boolean {
 
 export function resetPreloadDone(): void {
   preloadDone = false;
+}
+
+export function pausePreload(keepScroll = false): boolean {
+  lastSidebarScrollInput = Date.now();
+  if (!preloading) return false;
+  preloadAbort = true;
+  if (keepScroll) preloadKeepScroll = true;
+  return true;
 }
 
 export function initSidebarScrollTracker(): void {
@@ -137,6 +146,7 @@ export async function maybePreloadPins(
     : Math.min(25, Math.max(1, Math.round(Number(state.settings.preloadPages) || 5)));
   preloading = true;
   preloadAbort = false;
+  preloadKeepScroll = false;
   preloadDone = true;
   hooks.refreshDrawer();
 
@@ -170,12 +180,13 @@ export async function maybePreloadPins(
       }
     }
   } finally {
-    if (sc.isConnected && (manual || lastSidebarScrollInput <= started)) {
+    if (sc.isConnected && !preloadKeepScroll && (manual || lastSidebarScrollInput <= started)) {
       sc.scrollTop = startTop;
     }
     const wasAborted = preloadAbort || (!manual && lastSidebarScrollInput > started);
     preloading = false;
     preloadAbort = false;
+    preloadKeepScroll = false;
     syncPinsAndRows();
     hooks.refreshDrawer();
 

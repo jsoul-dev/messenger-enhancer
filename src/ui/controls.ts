@@ -1,3 +1,4 @@
+import { pausePreload } from '@/features/preload';
 import { hooks } from '@/state/hooks';
 import { saveSettings, state } from '@/state/store';
 import type { BooleanSettingKey, ListMode } from '@/typings';
@@ -304,6 +305,7 @@ export function ensureFloatingControls(): void {
         onClick: (e: MouseEvent) => {
           e.preventDefault();
           e.stopPropagation();
+          pausePreload(true);
           const sc = document.querySelector<HTMLElement>('[data-mg="sidebar"] [data-mg-scroll="list"]');
           if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
         },

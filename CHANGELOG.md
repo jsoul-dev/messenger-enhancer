@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.7.5] - 2026-12-24
+
+### Fixed
+- Clicking the chat list **Back to Top** button now immediately pauses any active auto or manual pinned-chat preload and scrolls smoothly to the top without restoring the pre-preload scroll position.
+
 ## [2.7.4] - 2026-12-24
 
 ### Fixed
