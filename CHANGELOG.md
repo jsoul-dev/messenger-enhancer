@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.7.3] - 2026-12-24
+
+### Fixed
+- Fixed clicking a community channel inside a chat folder doing nothing when Facebook kept a hidden copy of the community list in the sidebar DOM.
+
 ## [2.7.2] - 2026-12-24
 
 ### Fixed

@@ -511,9 +511,9 @@ export function extractRowInfo(row: Element, scope = 'inbox', commTitle = ''): R
   const id = parseThreadId(href);
   if (!id) return null;
 
-  // Preserve full /messages/c/<commId>/t/<threadId>/ URL for community channels
+  // Preserve full /messages/c/<commId>/t/<threadId> URL for community channels
   if (scope.startsWith('c:') && !COMM_CHANNEL_RE.test(href) && !id.startsWith('c:')) {
-    href = `/messages/c/${scope.slice(2)}/t/${id}/`;
+    href = `/messages/c/${scope.slice(2)}/t/${id}`;
   }
 
   const titleSpan = findRowTitleSpan(a, scope, commTitle);

@@ -3,13 +3,14 @@ import { hooks } from '@/state/hooks';
 import { saveFolders, state } from '@/state/store';
 import type { FolderChat, RowInfo } from '@/typings';
 import { openModal } from '@/ui/modal';
-import { h, svgIcon, toast } from '@/utils/dom';
 import {
   displayNameOf,
+  findVisibleGrid,
   getCommunityScope,
   onMessages,
   parseThreadId,
 } from '@/utils/messengerDom';
+import { h, isVisible, svgIcon, toast } from '@/utils/dom';
 
 let folderBarEl: HTMLElement | null = null;
 let folderViewEl: HTMLElement | null = null;
@@ -296,10 +297,13 @@ export function renderFolderView(): void {
             onClick: (e: MouseEvent) => {
               if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
               e.preventDefault();
-              // Prefer clicking the live React <a> underneath for instant SPA navigation!
-              const liveLink = [...sidebar.querySelectorAll<HTMLElement>(THREAD_LINK_SEL)].find(
-                (a) => parseThreadId(a.getAttribute('href')) === c.id,
-              );
+              // Only click a live React <a> inside the currently visible inbox grid (never hidden subview/community links!)
+              const visGrid = findVisibleGrid(sidebar);
+              const liveLink = visGrid
+                ? [...visGrid.querySelectorAll<HTMLElement>(THREAD_LINK_SEL)].find(
+                    (a) => isVisible(a) && parseThreadId(a.getAttribute('href')) === c.id,
+                  )
+                : null;
               if (liveLink) liveLink.click();
               else location.assign(c.href);
             },
