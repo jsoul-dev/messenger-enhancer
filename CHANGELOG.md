@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.6.3] - 2026-12-24
+
+### Fixed
+- Fixed empty chat folder message (`.mg-fv-empty`) clipping on the right edge due to `[data-mg-scroll="list"] > div` overriding its `max-width` without `box-sizing: border-box`.
+
 ## [2.6.2] - 2026-12-24
 
 ### Fixed

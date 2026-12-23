@@ -20,8 +20,8 @@ html.mg-active.mg-mode-full [data-mg="sidebar"] [role="grid"] > div,
 html.mg-active.mg-mode-full [data-mg="sidebar"] [role="grid"] > div > div,
 html.mg-active.mg-mode-full [data-mg="sidebar"] [role="feed"],
 html.mg-active.mg-mode-full [data-mg="sidebar"] [role="feed"] > article,
-html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg-scroll="list"],
-html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg-scroll="list"] > div,
+html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg-scroll="list"]:not(.mg-folder-view),
+html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg-scroll="list"]:not(.mg-folder-view) > div,
 html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg="row-list"] {
   width: 100% !important;
   min-width: 0 !important;

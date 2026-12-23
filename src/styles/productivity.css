@@ -62,6 +62,7 @@ html.mg-active [data-mg="sb-list-panel"] {
   z-index: 25;
   background: var(--messenger-card-background, var(--surface-background, #242526));
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 6px 12px 20px;
   box-sizing: border-box;
   display: flex;
@@ -79,6 +80,8 @@ html.mg-mode-hidden .mg-folder-view {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
   padding: 6px 6px 10px;
   font: 600 12px/1.2 system-ui, sans-serif;
   color: var(--mg-text-muted, #98a0b3);
@@ -90,10 +93,14 @@ html.mg-mode-hidden .mg-folder-view {
   color: var(--mg-text, #eef0f6);
 }
 .mg-fv-empty {
-  padding: 28px 24px;
+  width: 100%;
   max-width: 260px;
+  box-sizing: border-box;
+  padding: 28px 16px;
   margin: 0 auto;
   text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
   color: var(--mg-text-muted, #98a0b3);
   font: 400 13px/1.5 system-ui, sans-serif;
 }
