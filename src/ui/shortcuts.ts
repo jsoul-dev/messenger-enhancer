@@ -64,7 +64,7 @@ export function initShortcutsAndMenu(): void {
         }
       }
 
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && e.isTrusted) {
         if (isFormatPopoverOpen()) {
           closeFormatPopover();
           return;

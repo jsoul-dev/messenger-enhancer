@@ -6,6 +6,7 @@ All notable changes to **Messenger Enhancer** are documented in this file.
 
 ### Fixed
 - Fixed **Unpin chat** in the chat row `…` context menu appearing to do nothing (dismissing Facebook's menu dispatched a synchronous `Escape` event right after `togglePin()` opened the confirmation modal, immediately closing it).
+- Ignored synthetic (`!e.isTrusted`) `Escape` keydown events in the global shortcut handler so dismissing Facebook menus never accidentally closes Messenger Enhancer modals, drawers, or popovers.
 
 ## [2.8.5] - 2026-12-24
 
