@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.7.1] - 2026-12-24
+
+### Fixed
+- Positioned folder chat reorder/remove actions (`.mg-fv-actions`) as a floating hover overlay pill so chat names always use the full row width without being truncated.
+
 ## [2.7.0] - 2026-12-24
 
 ### Added

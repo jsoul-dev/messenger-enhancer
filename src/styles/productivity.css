@@ -141,10 +141,28 @@ html.mg-mode-hidden .mg-folder-view {
 .mg-fv-row.mg-fv-drop-top::before { top: -2px; }
 .mg-fv-row.mg-fv-drop-bot::after { bottom: -2px; }
 .mg-fv-actions {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  flex: none;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mg-surface-2, #1d202d) 90%, transparent);
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+.mg-fv-row:hover .mg-fv-actions,
+.mg-fv-row:focus-within .mg-fv-actions {
+  opacity: 1;
+  pointer-events: auto;
 }
 .mg-fv-av {
   width: 48px;
@@ -178,8 +196,8 @@ html.mg-mode-hidden .mg-folder-view {
   color: var(--mg-text-muted, #98a0b3);
 }
 .mg-fv-rm {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border: 0;
   border-radius: 50%;
   padding: 0;
@@ -188,10 +206,8 @@ html.mg-mode-hidden .mg-folder-view {
   background: transparent;
   color: var(--mg-text-muted, #98a0b3);
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.14s, background-color 0.14s, color 0.14s;
+  transition: background-color 0.14s, color 0.14s;
 }
-.mg-fv-row:hover .mg-fv-rm { opacity: 1; }
 .mg-fv-rm:hover { background: var(--mg-accent); color: #fff; }
 
 /* --- 6. React-Safe Local Chat Aliases (Zero DOM Mutation inside React!) --- */
