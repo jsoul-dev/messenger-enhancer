@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to **Messenger Enhancer** are documented in this file.
+
+## [2.4.1] - 2026-12-23
+
+### Changed
+- Renamed project and userscript to **Messenger Enhancer** (`messenger-enhancer`).
+- Refactored the monolithic script into a modular TypeScript + CSS architecture built with Vite and `vite-plugin-monkey`.
+- Shortened userscript metadata description and added `@license MIT`, `@homepageURL`, and `@supportURL`.
+- Preserved backwards compatibility for existing `mg_*` local storage keys and legacy Gist sync files.
+- Added automated GitHub Actions CI, `dist` branch publishing, and release workflows.

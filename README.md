@@ -1,0 +1,143 @@
+<div align="center">
+
+# Messenger Enhancer
+
+**A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
+
+[![Version](https://img.shields.io/badge/version-2.4.1-ff4f9a?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](./LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
+[![Vite + Monkey](https://img.shields.io/badge/built%20with-vite--plugin--monkey-8b5cf6?style=flat-square)](https://github.com/lisonge/vite-plugin-monkey)
+[![Trusted Types Safe](https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-06b6d4?style=flat-square)](#architecture)
+
+Built directly against Facebook Messenger's live DOM and CSS variables — **zero external runtime dependencies** and **zero `innerHTML` usage** for full Trusted Types CSP compliance.
+
+</div>
+
+---
+
+## Installation
+
+Install a userscript manager first (**[Violentmonkey](https://violentmonkey.github.io/)** recommended; also compatible with Tampermonkey):
+
+| Source | Install Link | Notes |
+| :--- | :--- | :--- |
+| **GitHub (Direct)** | **[Install `messenger-enhancer.user.js`](https://raw.githubusercontent.com/jsoul-dev/messenger-enhancer/dist/messenger-enhancer.user.js)** | Auto-updated from the `dist` branch |
+| **GitHub Releases** | **[Latest Release](https://github.com/jsoul-dev/messenger-enhancer/releases/latest)** | Versioned `.user.js` & `.meta.js` downloads |
+
+After installing, visit **`https://www.facebook.com/messages`** and click the **Sparkle** icon next to Facebook's top-right account controls (or press `Alt+G`) to open the Settings drawer.
+
+---
+
+## Features
+
+### Curated Themes & Visual Polish
+- **6 Dark & Light Mode Aware Presets**: *Midnight Rose*, *Aurora Violet*, *Ocean Glass*, *Emerald Noir*, *Amber Dusk*, and *Native +*.
+- **Custom Accent Color**: Override any preset's accent color with a live color picker.
+- **Ambient Glow & Typography**: Optional ambient radial aura behind the chat canvas, message font scaling (`13px–18px`), account red-dot hiding, and ultra-thin auto-fading scrollbars.
+
+### Pin Chats to Top
+- Works seamlessly across standard (`/messages/t/`), End-to-End Encrypted (`/messages/e2ee/t/`), and Community (`/messages/c/`) threads.
+- Uses CSS Flexbox `order` so Facebook's React DOM nodes are never moved or corrupted.
+- Displays a dedicated **PINNED** section with clickable placeholder cards for older pinned chats not yet lazy-loaded, smart auto-preloading, and reorder controls inside the Settings drawer.
+
+### Collapsible & Distraction-Free Layout
+- **3-Mode Chat Sidebar (`Alt+C`)**: Full (resizable `260px–420px`) → Compact Avatars-Only Rail (`92px` with floating hover name tooltips) → Hidden (with a sleek left-edge expand handle).
+- **Collapse Filter Tabs & Search (`Alt+T`)**: Hide `All / Unread / Groups / Communities` tabs or the Search bar for maximum chat list density.
+- **Hide Right Info Panel (`Alt+I`)**: Expand the active conversation to full width.
+- **Zen Mode (`Alt+H`)**: Hide the `56px` Facebook top navbar with zero dead gap for a clean desktop-app feel.
+- **Privacy Blur (`Alt+B`)**: Blurs chat names, previews, avatars, and message bubbles until hovered.
+
+### Productivity Suite (`Settings → Tools`)
+- **Custom Chat Folders**: Create color-coded filter pills (*School, Work, Friends*, etc.) in the sidebar and assign chats via the `…` menu or right info panel.
+- **Per-Chat Private Notes (`Alt+N`)**: Auto-saving private scratchpad anchored directly to each chat header (with an accent indicator dot and Privacy Blur support).
+- **Local Custom Chat Aliases**: Locally rename any DM or group chat across the sidebar, tooltips, pinned cards, chat header, and right info panel without notifying anyone.
+- **Quick Reply Snippets (`Alt+S` or `/`)**: Save reusable `/shortcuts` (e.g., `/email`, `/brb`) — type `/` in the composer + `Tab`/`Enter` to expand directly into Lexical, or click the `⚡` button.
+- **Messenger Markdown & Unicode Text Fonts (`Alt+F` or `Aa`)**:
+  - **Highlight-to-Format Toolbar**: Format selected text with Messenger's 5 official Markdown formats (`*Bold*`, `_Italic_`, `~Strikethrough~`, `` `Monospace` ``, ```` ```Code Block``` ```` — respecting Messenger's canonical `~*_text_*~` nesting order) or **12 Unicode text fonts** that render across Web, iOS, and Android.
+  - **Auto-Format on Send**: Combine up to **1 Markdown format + 1 Unicode font** automatically on `Enter` or Send click while keeping URLs intact.
+- **Bulk Multi-Message Unsend (`Alt+X`)**: Enter Select Mode from the chat header or info panel, click messages (`Shift+Click` for ranges, or **Select Mine**), and run **Unsend Everyone** or **Unsend for You** in batch with confirmation, live progress bar, and instant **Stop**.
+
+### Local & Cloud Sync
+- **Violentmonkey Native Storage**: Uses `GM_getValue` / `GM_setValue` with live cross-tab sync (`GM_addValueChangeListener`) and automatic Violentmonkey Cloud Sync support.
+- **Built-in GitHub Gist Sync**: Sync settings, pins, folders, notes, aliases, and snippets to a private GitHub Gist (`Push`, `Pull`, and optional `Auto-Push`).
+- **Local JSON Backup**: Export/Import `.json` files or copy full JSON to clipboard.
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Alt + G` | Open / close Messenger Enhancer settings drawer |
+| `Alt + P` | Pin / unpin the currently open chat |
+| `Alt + C` | Cycle chat sidebar (`Full` → `Avatars` → `Hidden`) |
+| `Alt + T` | Toggle collapse chat filter tabs |
+| `Alt + I` | Toggle right conversation info panel |
+| `Alt + H` | Toggle Zen Mode (hide top Facebook navbar) |
+| `Alt + B` | Toggle Privacy Blur mode |
+| `Alt + N` | Open / close private note for the active chat |
+| `Alt + S` | Open quick reply snippets picker |
+| `Alt + F` | Open Markdown & Unicode Font formatter popover |
+| `Alt + X` | Toggle Bulk Unsend message select mode |
+| `Esc` | Close active modal, popover, select mode, or drawer |
+
+---
+
+## Cloud Sync Setup
+
+### Option A — Violentmonkey Built-in Sync (Easiest)
+1. Open Violentmonkey Dashboard → **Settings** → **Sync**.
+2. Connect Google Drive, Dropbox, OneDrive, or WebDAV and enable **Sync script data**.
+3. All settings, pins, folders, notes, aliases, and snippets sync automatically across devices.
+
+### Option B — Built-in GitHub Gist Sync
+1. Create a GitHub Personal Access Token (classic with **`gist`** scope, or fine-grained with **Gists: Read and write**).
+2. Open Messenger Enhancer (`Alt+G`) → **Cloud** tab.
+3. Paste your token, leave **Gist ID** blank on your first device, and click **Push to Cloud** — a private `messenger-enhancer-sync.json` Gist is created automatically.
+4. On another browser, enter the same token and Gist ID and click **Pull from Cloud** (allow `api.github.com` when prompted).
+
+---
+
+## Architecture & Development
+
+This project is written in strict TypeScript and modular CSS, bundled with **Vite** and **`vite-plugin-monkey`**:
+
+```text
+src/
+├── main.ts                 # Bootstrap, SPA observer, cross-tab sync, hook wiring
+├── const.ts                # Themes, defaults, storage keys, regexes, markdown/font tables
+├── typings/                # Shared TypeScript interfaces
+├── state/                  # GM storage wrapper, normalizers, shared state & hooks
+├── styles/                 # 8 modular CSS files injected via GM_addStyle (?inline)
+├── utils/                  # Trusted-Types DOM/SVG helpers, Markdown/Unicode engine, Gist sync, DOM discovery
+├── features/               # Modular features (theme, pins, preload, folders, aliases, notes, snippets, formatter, bulkUnsend, contextMenu)
+└── ui/                     # Modal, header/floating controls, keyboard shortcuts, and Settings Drawer tabs
+```
+
+### Commands
+
+```bash
+# Install dependencies
+npm install
+
+# Start Vite dev server (live reload in Violentmonkey)
+npm run dev
+
+# Type-check & build dist/messenger-enhancer.user.js + dist/messenger-enhancer.meta.js
+npm run build
+
+# Type-check only / format source files
+npm run typecheck
+npm run format
+```
+
+---
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before submitting a pull request.
+
+## License
+
+Released under the [MIT License](./LICENSE).

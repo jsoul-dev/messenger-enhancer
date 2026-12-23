@@ -1,0 +1,169 @@
+/* --- 8. Messenger Markdown & Unicode Font Formatter --- */
+.mg-fmt-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  margin: 0 4px 0 0;
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  background: transparent;
+  color: var(--chat-composer-button-color, var(--mg-accent));
+  font: 700 13.5px/1 system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
+  transition: background-color 0.15s ease, transform 0.12s ease, color 0.15s ease;
+}
+.mg-fmt-btn:hover {
+  background: var(--hover-overlay, rgba(255, 255, 255, 0.1));
+  transform: scale(1.06);
+}
+.mg-fmt-btn.mg-fmt-auto-on {
+  background: color-mix(in srgb, var(--mg-accent) 22%, transparent);
+  color: var(--mg-accent);
+}
+.mg-fmt-btn.mg-fmt-auto-on::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mg-accent);
+  box-shadow: 0 0 0 2px var(--mg-surface, #14161f);
+}
+html:not(.mg-active) .mg-fmt-btn,
+html:not(.mg-active) .mg-fmt-bar,
+html:not(.mg-active) .mg-fmt-pop {
+  display: none !important;
+}
+
+/* Floating Highlight Selection Toolbar */
+.mg-fmt-bar {
+  position: fixed;
+  z-index: 99992;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 5px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mg-surface, #14161f) 96%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--mg-accent) 36%, var(--mg-border, rgba(255, 255, 255, 0.12)));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+  transform: translateX(-50%);
+}
+.mg-fmt-bar[hidden] { display: none !important; }
+.mg-fmt-tbtn {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mg-text, #eef0f6);
+  font: 600 12.5px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.mg-fmt-tbtn:hover {
+  background: color-mix(in srgb, var(--mg-accent) 24%, transparent);
+  color: #fff;
+}
+.mg-fmt-tbtn.mg-fmt-italic { font-style: italic; font-family: Georgia, serif; }
+.mg-fmt-tbtn.mg-fmt-strike { text-decoration: line-through; }
+.mg-fmt-tbtn.mg-fmt-code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; }
+.mg-fmt-div {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--mg-border, rgba(255, 255, 255, 0.14));
+}
+
+/* Format & Auto-Format Popover */
+.mg-fmt-pop {
+  position: fixed;
+  z-index: 99993;
+  width: 344px;
+  max-width: 92vw;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 12px 13px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--mg-surface, #14161f) 97%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--mg-accent) 32%, var(--mg-border, rgba(255, 255, 255, 0.12)));
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.56);
+  color: var(--mg-text, #eef0f6);
+  font: 13px/1.35 system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mg-fmt-pop[hidden] { display: none !important; }
+.mg-fmt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.mg-fmt-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--mg-surface-2, #1d202d) 78%, transparent);
+  color: var(--mg-text, #eef0f6);
+  font: 500 12.5px/1.2 system-ui, -apple-system, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s, background-color 0.14s;
+}
+.mg-fmt-pop .mg-row-label small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 245px;
+}
+.mg-fmt-chip:hover {
+  border-color: color-mix(in srgb, var(--mg-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--mg-accent) 14%, transparent);
+}
+.mg-fmt-chip.mg-fc-on {
+  border-color: var(--mg-accent);
+  background: color-mix(in srgb, var(--mg-accent) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mg-accent) 35%, transparent);
+}
+.mg-fmt-chip small {
+  font-size: 10.5px;
+  color: var(--mg-text-muted, #98a0b3);
+  font-family: Consolas, "Cascadia Mono", "Courier New", ui-monospace, monospace !important;
+}
+.mg-md-bold { font-weight: 800 !important; }
+.mg-md-italic { font-style: italic !important; font-family: Georgia, "Times New Roman", serif !important; }
+.mg-md-strike { text-decoration: line-through !important; }
+.mg-md-mono {
+  font-family: Consolas, "Cascadia Mono", "Courier New", ui-monospace, monospace !important;
+  font-size: 12.5px !important;
+  letter-spacing: 0.02em;
+}
+.mg-md-code {
+  font-family: Consolas, "Cascadia Mono", "Courier New", ui-monospace, monospace !important;
+  font-size: 11.5px !important;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--mg-bg, #0c0d12) 75%, transparent);
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.14));
+}

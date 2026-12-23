@@ -1,0 +1,112 @@
+/* --- Pinned Chats Styling --- */
+html.mg-active [data-mg-pinned="true"] [role="row"] a[role="link"] {
+  background: color-mix(in srgb, var(--mg-accent) 8%, transparent) !important;
+}
+html.mg-active [data-mg-pinned="true"] [role="row"] a[role="link"][aria-current="page"] {
+  background: color-mix(in srgb, var(--mg-accent) 18%, transparent) !important;
+}
+
+.mg-pin-section-hdr {
+  order: -2000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px 4px;
+  font: 600 10.5px/1.2 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mg-accent);
+  user-select: none;
+}
+.mg-pin-section-hdr span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mg-pin-section-sep {
+  order: -1;
+  height: 1px;
+  margin: 6px 16px 8px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--mg-accent) 32%, var(--mg-border)), transparent);
+}
+html:not(.mg-active) .mg-pin-section-hdr,
+html:not(.mg-active) .mg-pin-section-sep,
+html:not(.mg-active) .mg-ghost,
+html:not(.mg-active) .mg-hdr-controls,
+html:not(.mg-active) .mg-zen-pill,
+html:not(.mg-active) .mg-edge-handle {
+  display: none !important;
+}
+html:not(.mg-on-messages) .mg-top-trigger,
+html:not(.mg-on-messages) .mg-drawer-backdrop {
+  display: none !important;
+}
+
+/* Ghost placeholder rows for pinned chats not yet lazy-loaded by Facebook */
+.mg-ghost {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 8px;
+  padding: 8px 12px;
+  min-height: 56px;
+  border-radius: 14px;
+  text-decoration: none !important;
+  color: var(--mg-text, var(--primary-text, #e4e6eb)) !important;
+  background: color-mix(in srgb, var(--mg-accent) 9%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--mg-accent) 28%, transparent);
+  position: relative;
+  box-sizing: border-box;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+.mg-ghost:hover {
+  background: color-mix(in srgb, var(--mg-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--mg-accent) 55%, transparent);
+}
+.mg-ghost-av {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mg-accent) 40%, transparent);
+}
+.mg-ghost-ph {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--mg-accent), color-mix(in srgb, var(--mg-accent) 60%, #4f46e5));
+  color: #fff;
+  font: 700 18px/1 system-ui, sans-serif;
+}
+.mg-ghost-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mg-ghost-name {
+  font: 500 14.5px/1.3 system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mg-ghost-sub {
+  font: 400 12px/1.2 system-ui, -apple-system, sans-serif;
+  color: var(--mg-text-muted, var(--secondary-text, #999));
+}
+.mg-ghost-unpin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--mg-text-muted, #aaa);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, background-color 0.15s, color 0.15s;
+}
+.mg-ghost:hover .mg-ghost-unpin { opacity: 1; }
+.mg-ghost-unpin:hover { background: var(--mg-accent); color: #fff; }

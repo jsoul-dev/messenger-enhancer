@@ -1,0 +1,220 @@
+import { GM_addValueChangeListener } from '$';
+import { STORAGE_KEYS } from '@/const';
+import { applyActiveChatAliases } from '@/features/aliases';
+import {
+  exitBulkSelectMode,
+  initBulkUnsendListeners,
+  isBulkSelectMode,
+  positionBulkBar,
+  syncBulkSelectionClasses,
+  toggleBulkSelectMode,
+} from '@/features/bulkUnsend';
+import { initContextMenuTracking, tryEnhanceRowContextMenu } from '@/features/contextMenu';
+import { renderFolderBar, renderFolderView } from '@/features/folders';
+import {
+  closeFormatBar,
+  closeFormatPopover,
+  initFormatterListeners,
+  toggleFormatPopover,
+} from '@/features/formatter';
+import { closeNotePopover, mountChatNoteButton, mountInfoPanelActions } from '@/features/notes';
+import { syncPinsAndRows } from '@/features/pins';
+import { initSidebarScrollTracker, maybePreloadPins, resetPreloadDone } from '@/features/preload';
+import { closeSnippetPopup, mountComposerSnippetButton } from '@/features/snippets';
+import { applyThemeTokens } from '@/features/theme';
+import { hooks } from '@/state/hooks';
+import {
+  normalizeAliases,
+  normalizeFolders,
+  normalizeNotes,
+  normalizePins,
+  normalizeSettings,
+  normalizeSnippets,
+  state,
+} from '@/state/store';
+import { injectStyles } from '@/styles';
+import {
+  bindListScrollWatcher,
+  ensureFloatingControls,
+  mountSidebarHeaderControls,
+  mountTopbarTrigger,
+} from '@/ui/controls';
+import { closeDrawer, openDrawer, openDrawerToTab, refreshDrawer } from '@/ui/drawer';
+import { closeModal } from '@/ui/modal';
+import { initShortcutsAndMenu } from '@/ui/shortcuts';
+import { scheduleCloudPush } from '@/utils/cloudSync';
+import { isDarkMode, onMessages, tagLayout } from '@/utils/messengerDom';
+
+function applyAll(): void {
+  applyThemeTokens();
+  if (!document.body) return;
+  if (!onMessages()) {
+    closeDrawer();
+    closeNotePopover();
+    closeSnippetPopup();
+    closeFormatBar();
+    closeFormatPopover();
+    exitBulkSelectMode();
+    closeModal();
+    ensureFloatingControls();
+    return;
+  }
+  tagLayout();
+  renderFolderBar();
+  syncPinsAndRows();
+  applyActiveChatAliases();
+  mountTopbarTrigger();
+  mountSidebarHeaderControls();
+  mountChatNoteButton();
+  mountInfoPanelActions();
+  mountComposerSnippetButton();
+  ensureFloatingControls();
+  if (isBulkSelectMode()) {
+    syncBulkSelectionClasses();
+    positionBulkBar();
+  }
+  void maybePreloadPins();
+}
+
+let fullTimer = 0;
+function scheduleFull(delay = 140): void {
+  window.clearTimeout(fullTimer);
+  fullTimer = window.setTimeout(applyAll, delay);
+}
+
+let lightTimer = 0;
+function scheduleLight(): void {
+  if (lightTimer) return;
+  lightTimer = window.setTimeout(() => {
+    lightTimer = 0;
+    if (onMessages() && state.settings.enabled) {
+      syncPinsAndRows();
+      mountSidebarHeaderControls();
+    }
+  }, 200);
+}
+
+// Wire cross-module hooks cleanly (no circular runtime dependencies)
+hooks.applyAll = applyAll;
+hooks.refreshDrawer = refreshDrawer;
+hooks.openDrawer = openDrawer;
+hooks.openDrawerToTab = openDrawerToTab;
+hooks.scheduleCloudPush = scheduleCloudPush;
+hooks.bindListScrollWatcher = bindListScrollWatcher;
+hooks.renderFolderView = renderFolderView;
+hooks.mountInfoPanelActions = mountInfoPanelActions;
+hooks.mountChatNoteButton = mountChatNoteButton;
+hooks.mountComposerSnippetButton = mountComposerSnippetButton;
+hooks.toggleBulkSelectMode = toggleBulkSelectMode;
+hooks.isBulkSelectMode = isBulkSelectMode;
+hooks.toggleFormatPopover = toggleFormatPopover;
+
+// Listen for Violentmonkey cross-tab / cloud sync updates
+if (typeof GM_addValueChangeListener === 'function') {
+  GM_addValueChangeListener(STORAGE_KEYS.settings, (_k, _old, val, remote) => {
+    if (!remote) return;
+    state.settings = normalizeSettings(val);
+    applyAll();
+    refreshDrawer();
+  });
+  GM_addValueChangeListener(STORAGE_KEYS.pins, (_k, _old, val, remote) => {
+    if (!remote) return;
+    state.pins = normalizePins(val);
+    syncPinsAndRows();
+    refreshDrawer();
+  });
+  GM_addValueChangeListener(STORAGE_KEYS.folders, (_k, _old, val, remote) => {
+    if (!remote) return;
+    state.folders = normalizeFolders(val);
+    renderFolderBar();
+    syncPinsAndRows();
+    refreshDrawer();
+  });
+  GM_addValueChangeListener(STORAGE_KEYS.notes, (_k, _old, val, remote) => {
+    if (!remote) return;
+    state.notes = normalizeNotes(val);
+    mountChatNoteButton();
+    refreshDrawer();
+  });
+  GM_addValueChangeListener(STORAGE_KEYS.aliases, (_k, _old, val, remote) => {
+    if (!remote) return;
+    state.aliases = normalizeAliases(val);
+    syncPinsAndRows();
+    applyActiveChatAliases();
+    refreshDrawer();
+  });
+  GM_addValueChangeListener(STORAGE_KEYS.snippets, (_k, _old, val, remote) => {
+    if (!remote) return;
+    state.snippets = normalizeSnippets(val);
+    refreshDrawer();
+  });
+}
+
+// Initialize listeners & bootstrap
+initSidebarScrollTracker();
+initFormatterListeners();
+initBulkUnsendListeners();
+initContextMenuTracking();
+initShortcutsAndMenu();
+
+injectStyles();
+applyAll();
+
+// Watch for SPA navigation, theme mode toggles (dark <-> light), and lazy-loaded chat rows
+let lastPath = location.pathname;
+let lastDark = isDarkMode();
+
+// Watch root class changes only (dark <-> light mode) — zero subtree overhead
+new MutationObserver(() => {
+  const darkNow = isDarkMode();
+  if (darkNow !== lastDark) {
+    lastDark = darkNow;
+    applyThemeTokens();
+  }
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+// Watch DOM child additions for SPA navigation, context menus, and lazy-loaded chat rows
+const observer = new MutationObserver((mutations) => {
+  if (location.pathname !== lastPath) {
+    const wasOnMessages = lastPath.startsWith('/messages');
+    lastPath = location.pathname;
+    closeNotePopover();
+    closeSnippetPopup();
+    closeFormatBar();
+    closeFormatPopover();
+    if (isBulkSelectMode()) exitBulkSelectMode();
+    if (!wasOnMessages && onMessages()) {
+      resetPreloadDone();
+    }
+    scheduleFull(180);
+    return;
+  }
+  if (!onMessages() || !state.settings.enabled) return;
+
+  for (const m of mutations) {
+    for (const node of m.addedNodes) {
+      if (node.nodeType !== 1) continue;
+      const el = node as Element;
+      tryEnhanceRowContextMenu(el);
+      if (el.closest?.('[role="log"]')) continue;
+      if (
+        el.matches?.('[role="row"], [role="navigation"], [role="main"], [role="tablist"], [role="feed"], article') ||
+        el.querySelector?.('[role="row"], [role="navigation"], [role="tablist"], [role="feed"]')
+      ) {
+        scheduleLight();
+        return;
+      }
+    }
+  }
+});
+
+observer.observe(document.documentElement, {
+  childList: true,
+  subtree: true,
+});
+
+window.addEventListener('resize', () => scheduleFull(180));
+window.addEventListener('popstate', () => scheduleFull(120));
+window.setInterval(() => {
+  if (!document.hidden && onMessages()) applyAll();
+}, 2500);

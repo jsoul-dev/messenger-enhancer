@@ -1,0 +1,552 @@
+/* --- 4. Custom Chat Folders Bar --- */
+.mg-folder-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-sizing: border-box;
+  width: 100%;
+}
+.mg-folder-bar::-webkit-scrollbar { display: none; height: 0; }
+html:not(.mg-active) .mg-folder-bar,
+html.mg-mode-avatars .mg-folder-bar,
+html.mg-mode-hidden .mg-folder-bar,
+.mg-folder-bar[hidden] {
+  display: none !important;
+}
+.mg-folder-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
+  background: color-mix(in srgb, var(--mg-surface-2, #1d202d) 78%, transparent);
+  color: var(--mg-text-muted, #98a0b3);
+  font: 600 12px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.mg-folder-pill:hover {
+  color: var(--mg-text, #fff);
+  border-color: color-mix(in srgb, var(--mg-accent) 45%, transparent);
+  background: var(--mg-surface-hover, rgba(255, 255, 255, 0.08));
+}
+.mg-folder-pill.mg-fp-active {
+  background: color-mix(in srgb, var(--mg-fp-color, var(--mg-accent)) 20%, transparent);
+  border-color: var(--mg-fp-color, var(--mg-accent));
+  color: var(--mg-text, #fff);
+}
+.mg-folder-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.mg-folder-cnt {
+  font-size: 10.5px;
+  opacity: 0.72;
+}
+/* Non-destructive Folder View overlay (never collapses Facebook's real chat list or triggers skeleton pagination) */
+html.mg-active [data-mg="sb-list-panel"] {
+  position: relative !important;
+}
+.mg-folder-view {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: var(--messenger-card-background, var(--surface-background, #242526));
+  overflow-y: auto;
+  padding: 6px 12px 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mg-folder-view[hidden],
+html:not(.mg-active) .mg-folder-view,
+html.mg-mode-avatars .mg-folder-view,
+html.mg-mode-hidden .mg-folder-view {
+  display: none !important;
+}
+.mg-fv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 10px;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  color: var(--mg-text-muted, #98a0b3);
+}
+.mg-fv-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mg-text, #eef0f6);
+}
+.mg-fv-empty {
+  padding: 28px 24px;
+  max-width: 260px;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--mg-text-muted, #98a0b3);
+  font: 400 13px/1.5 system-ui, sans-serif;
+}
+.mg-fv-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  text-decoration: none !important;
+  color: var(--mg-text, #eef0f6) !important;
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+}
+.mg-fv-row:hover {
+  background: var(--mg-surface-hover, rgba(255, 255, 255, 0.08));
+}
+.mg-fv-row.mg-fv-current {
+  background: color-mix(in srgb, var(--mg-accent) 15%, transparent);
+  box-shadow: inset 3px 0 0 var(--mg-accent);
+}
+.mg-fv-av {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.mg-fv-ph {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--mg-accent), color-mix(in srgb, var(--mg-accent) 55%, #4f46e5));
+  color: #fff;
+  font: 700 18px/1 system-ui, sans-serif;
+}
+.mg-fv-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mg-fv-name {
+  font: 500 14.5px/1.3 system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mg-fv-sub {
+  font: 400 11.5px/1.2 system-ui, sans-serif;
+  color: var(--mg-text-muted, #98a0b3);
+}
+.mg-fv-rm {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--mg-text-muted, #98a0b3);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s, background-color 0.14s, color 0.14s;
+}
+.mg-fv-row:hover .mg-fv-rm { opacity: 1; }
+.mg-fv-rm:hover { background: var(--mg-accent); color: #fff; }
+
+/* --- 6. React-Safe Local Chat Aliases (Zero DOM Mutation inside React!) --- */
+html.mg-active [data-mg-alias] {
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+html.mg-active [data-mg-alias] > * {
+  display: none !important;
+}
+html.mg-active [data-mg-alias]::before {
+  content: attr(data-mg-alias);
+  font-size: 15px;
+  line-height: 1.33;
+  font-weight: 500;
+  color: var(--mg-text, var(--primary-text, inherit));
+  display: inline;
+}
+html.mg-active [data-mg="chat-header"] [data-mg-alias]::before,
+html.mg-active [data-mg="info-card"] [data-mg-alias]::before {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* --- 5. Per-Chat Private Notes (Header Button + Floating Popover + Right Info Actions) --- */
+html.mg-active [data-mg="chat-hdr-actions"] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: auto !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  gap: 4px !important;
+  margin-right: 4px !important;
+}
+html.mg-active [data-mg="chat-hdr-actions-wrap"] {
+  width: auto !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+}
+.mg-chat-note-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  background: transparent;
+  color: var(--mwp-header-button-color, var(--mg-accent));
+  transition: background-color 0.15s ease, transform 0.14s ease;
+}
+.mg-chat-note-btn:hover {
+  background: var(--hover-overlay, rgba(255, 255, 255, 0.1));
+}
+.mg-chat-note-btn.mg-has-note::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mg-accent);
+  box-shadow: 0 0 0 2px var(--mg-surface, #14161f);
+}
+/* Blended quick actions inside the right info panel (matches Profile / Mute / Search buttons) */
+.mg-info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px 8px;
+  padding: 12px 10px 4px;
+  width: 100%;
+  box-sizing: border-box;
+}
+html:not(.mg-active) .mg-info-actions {
+  display: none !important;
+}
+.mg-info-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-width: 50px;
+  cursor: pointer;
+  color: var(--mg-text, var(--primary-text, #e4e6eb));
+  font: 400 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.mg-info-act-circle {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--secondary-button-background, rgba(255, 255, 255, 0.1));
+  color: var(--primary-icon, #e4e6eb);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.mg-info-act:hover .mg-info-act-circle {
+  background: color-mix(in srgb, var(--mg-accent) 26%, var(--secondary-button-background, rgba(255, 255, 255, 0.1)));
+  color: #fff;
+}
+.mg-info-act.mg-ia-on .mg-info-act-circle {
+  background: color-mix(in srgb, var(--mg-accent) 24%, var(--secondary-button-background, rgba(255, 255, 255, 0.1)));
+  color: var(--mg-accent);
+}
+.mg-info-act:active .mg-info-act-circle { transform: scale(0.94); }
+.mg-info-act-label {
+  color: var(--mg-text, var(--primary-text, #e4e6eb));
+  font-size: 12px;
+  white-space: nowrap;
+}
+html:not(.mg-active) .mg-chat-note-btn,
+html:not(.mg-active) .mg-note-popover,
+html:not(.mg-active) .mg-snippet-btn,
+html:not(.mg-active) .mg-snippet-popup,
+html:not(.mg-active) .mg-modal-backdrop {
+  display: none !important;
+}
+.mg-note-popover {
+  position: fixed;
+  z-index: 99985;
+  width: 310px;
+  max-width: 90vw;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--mg-surface, #14161f) 96%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--mg-accent) 30%, var(--mg-border, rgba(255, 255, 255, 0.12)));
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
+  color: var(--mg-text, #eef0f6);
+  font: 13px/1.4 system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.mg-note-popover[hidden] { display: none !important; }
+.mg-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mg-note-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.mg-note-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mg-note-title svg { color: var(--mg-accent); flex: none; }
+.mg-textarea {
+  width: 100%;
+  min-height: 110px;
+  max-height: 280px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--mg-bg, #0c0d12) 82%, transparent);
+  color: var(--mg-text, #fff);
+  font: 13px/1.45 system-ui, -apple-system, sans-serif;
+  outline: none;
+}
+.mg-textarea:focus {
+  border-color: var(--mg-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mg-accent) 22%, transparent);
+}
+html.mg-active.mg-privacy .mg-note-popover .mg-textarea {
+  filter: blur(6px);
+  transition: filter 0.16s ease;
+}
+html.mg-active.mg-privacy .mg-note-popover .mg-textarea:hover,
+html.mg-active.mg-privacy .mg-note-popover .mg-textarea:focus {
+  filter: none;
+}
+.mg-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--mg-text-muted, #98a0b3);
+}
+
+/* --- 7. Quick Reply Snippets (Composer Button + Slash Autocomplete Popup) --- */
+.mg-snippet-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  margin: 0 2px 0 0;
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  background: transparent;
+  color: var(--chat-composer-button-color, var(--mg-accent));
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.mg-snippet-btn:hover {
+  background: var(--hover-overlay, rgba(255, 255, 255, 0.1));
+  transform: scale(1.06);
+}
+.mg-snippet-popup {
+  position: fixed;
+  z-index: 99988;
+  width: 340px;
+  max-width: 90vw;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--mg-surface, #14161f) 96%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--mg-accent) 34%, var(--mg-border, rgba(255, 255, 255, 0.12)));
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52);
+  color: var(--mg-text, #eef0f6);
+  font: 13px/1.35 system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mg-snippet-popup[hidden] { display: none !important; }
+.mg-snippet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mg-text-muted, #98a0b3);
+}
+.mg-snippet-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--mg-text, #fff);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.mg-snippet-item:hover,
+.mg-snippet-item.mg-sn-active {
+  background: color-mix(in srgb, var(--mg-accent) 20%, transparent);
+}
+.mg-snippet-trig {
+  font: 700 12.5px/1.2 ui-monospace, SFMono-Regular, monospace;
+  color: var(--mg-accent);
+}
+.mg-snippet-prev {
+  font-size: 12px;
+  color: var(--mg-text-muted, #98a0b3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Shared Inline Modal (Assign Folders / Rename Chat Locally) --- */
+.mg-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: rgba(5, 6, 10, 0.52);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mg-modal-backdrop[hidden] { display: none !important; }
+.mg-modal {
+  width: 340px;
+  max-width: 92vw;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--mg-surface, #14161f) 97%, transparent);
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.58);
+  color: var(--mg-text, #eef0f6);
+  font: 13.5px/1.4 system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mg-modal h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--mg-text, #eef0f6) !important;
+}
+.mg-note-title,
+.mg-note-title span,
+.mg-check-item,
+.mg-check-left span {
+  color: var(--mg-text, #eef0f6) !important;
+}
+.mg-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.mg-check-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mg-surface-2, #1d202d) 75%, transparent);
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.08));
+  cursor: pointer;
+}
+.mg-check-item:hover {
+  border-color: color-mix(in srgb, var(--mg-accent) 45%, transparent);
+}
+.mg-check-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mg-color-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.mg-cdot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.mg-cdot.mg-cdot-on {
+  border-color: #fff;
+  transform: scale(1.12);
+}
+.mg-subtabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mg-bg, #0c0d12) 72%, transparent);
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.08));
+}
+.mg-subtabs button {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 3px;
+  background: transparent;
+  color: var(--mg-text-muted, #98a0b3);
+  font: 600 11px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.mg-subtabs button.mg-sub-on {
+  background: var(--mg-accent);
+  color: #fff;
+}

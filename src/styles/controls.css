@@ -1,0 +1,159 @@
+/* --- Native-Integrated Controls (Header + Topbar + Edge Handle + Zen Pill) --- */
+html.mg-active [data-mg="sb-hdr-title"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+html.mg-active [data-mg="sb-hdr-btns"] {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+}
+.mg-hdr-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: 0;
+  flex: none;
+}
+.mg-hdr-controls .mg-icon-btn {
+  width: 36px;
+  height: 36px;
+}
+.mg-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: var(--secondary-button-background, rgba(255, 255, 255, 0.08));
+  color: var(--primary-icon, #e4e6eb);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+.mg-icon-btn:hover {
+  background: color-mix(in srgb, var(--mg-accent) 28%, transparent);
+  border-color: color-mix(in srgb, var(--mg-accent) 45%, transparent);
+  color: var(--mg-text, #fff);
+}
+.mg-icon-btn.mg-on {
+  background: var(--mg-accent);
+  color: #fff;
+}
+.mg-icon-btn:active { transform: scale(0.94); }
+
+/* Topbar Sparkle Trigger (matches Facebook's 40x40 Account Controls buttons) */
+.mg-top-trigger {
+  width: 40px;
+  height: 40px;
+  margin-right: 8px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--mg-accent) 35%, transparent);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  background: color-mix(in srgb, var(--mg-accent) 16%, var(--secondary-button-background, #3a3b3c));
+  color: var(--mg-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mg-accent) 20%, transparent);
+  transition: all 0.18s ease;
+}
+.mg-top-trigger:hover {
+  background: var(--mg-accent);
+  color: #fff;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--mg-accent) 45%, transparent);
+  transform: translateY(-1px);
+}
+
+/* Compact Floating Pill (shown in Zen Mode or if topbar isn't available) */
+.mg-zen-pill {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 99990;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mg-surface, #161822) 86%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  opacity: 0.45;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.mg-zen-pill:hover,
+.mg-zen-pill:focus-within {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+.mg-zen-pill[hidden] { display: none !important; }
+.mg-zen-pill .mg-icon-btn {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+}
+
+/* Sleek Edge Handle for expanding Avatars/Hidden sidebar */
+.mg-edge-handle {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 99980;
+  width: 18px;
+  height: 58px;
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.12));
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--mg-surface-2, #1f2230) 90%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--mg-text-muted, #b0b3b8);
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.28);
+  opacity: 0.72;
+  transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.16s ease, color 0.16s ease, width 0.16s ease;
+}
+.mg-edge-handle:hover {
+  opacity: 1;
+  width: 24px;
+  background: var(--mg-accent);
+  border-color: var(--mg-accent);
+  color: #fff;
+}
+.mg-edge-handle[hidden] { display: none !important; }
+html.mg-mode-avatars .mg-edge-handle { left: 92px; }
+html.mg-mode-hidden .mg-edge-handle { left: 0; }
+
+/* Floating Avatar Tooltip (for Avatars-Only Mode) */
+.mg-tooltip {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: none;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mg-surface-2, #1c1e2a) 95%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--mg-accent) 32%, var(--mg-border, rgba(255,255,255,0.12)));
+  color: var(--mg-text, #f0f2f7);
+  font: 500 12.5px/1.25 system-ui, -apple-system, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.mg-tooltip.mg-tip-show {
+  opacity: 1;
+  transform: translateX(0);
+}

@@ -1,0 +1,245 @@
+/* --- Collapsible Filter Tabs & Search Bar --- */
+html.mg-active.mg-collapse-tabs [data-mg="sb-tabs"] {
+  display: none !important;
+}
+html.mg-active.mg-collapse-search [data-mg="sb-search"]:not(:focus-within) {
+  display: none !important;
+}
+
+/* --- Custom Full Sidebar Width --- */
+html.mg-active.mg-mode-full [data-mg="sidebar"] {
+  width: var(--mg-sb-width, 350px) !important;
+  min-width: var(--mg-sb-width, 350px) !important;
+  max-width: var(--mg-sb-width, 350px) !important;
+  flex: 0 0 var(--mg-sb-width, 350px) !important;
+}
+html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg="sb-fluid"],
+html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg="sb-list-panel"],
+html.mg-active.mg-mode-full [data-mg="sidebar"] [role="grid"],
+html.mg-active.mg-mode-full [data-mg="sidebar"] [role="grid"] > div,
+html.mg-active.mg-mode-full [data-mg="sidebar"] [role="grid"] > div > div,
+html.mg-active.mg-mode-full [data-mg="sidebar"] [role="feed"],
+html.mg-active.mg-mode-full [data-mg="sidebar"] [role="feed"] > article,
+html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg-scroll="list"],
+html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg-scroll="list"] > div,
+html.mg-active.mg-mode-full [data-mg="sidebar"] [data-mg="row-list"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* --- Compact Avatars-Only Rail Mode (92px — crisp centered avatars, zero text/scrollbars) --- */
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] {
+  width: 92px !important;
+  min-width: 92px !important;
+  max-width: 92px !important;
+  flex: 0 0 92px !important;
+  overflow: hidden !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [data-mg="sb-fluid"],
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="grid"],
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="grid"] > div,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="grid"] > div > div,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="feed"],
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="feed"] > article,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [data-mg-scroll="list"],
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [data-mg-scroll="list"] > div,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [data-mg="row-list"] {
+  width: 92px !important;
+  min-width: 92px !important;
+  max-width: 92px !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sb-header"],
+html.mg-active.mg-mode-avatars [data-mg="sb-search"],
+html.mg-active.mg-mode-avatars [data-mg="sb-tabs"] {
+  display: none !important;
+}
+/* In Community / subview avatars-only mode, hide title & side buttons and dead-center the Back arrow */
+html.mg-active.mg-mode-avatars [data-mg="sb-comm-header"] {
+  width: 92px !important;
+  padding: 12px 0 8px !important;
+  margin: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sb-comm-header"] > div:not(:has([aria-label="Back"])),
+html.mg-active.mg-mode-avatars [data-mg="sb-comm-header"] > div:has([aria-label="Back"]) > div:not(:has([aria-label="Back"])) {
+  display: none !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sb-comm-header"] > div:has([aria-label="Back"]),
+html.mg-active.mg-mode-avatars [data-mg="sb-comm-header"] > div:has([aria-label="Back"]) > div:has([aria-label="Back"]) {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sb-comm-header"] h1,
+html.mg-active.mg-mode-avatars [data-mg="sb-comm-header"] h2,
+html.mg-active.mg-mode-avatars [data-mg="sb-comm-header"] .mg-hdr-controls {
+  display: none !important;
+}
+/* Hide all scrollbars in avatars-only mode (wheel & touch scrolling still work cleanly) */
+html.mg-active.mg-mode-avatars [data-mg="sidebar"],
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] * {
+  scrollbar-width: none !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sidebar"]::-webkit-scrollbar,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [data-mg-scroll] {
+  overflow-x: hidden !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [data-mg="row-list"] > div:not(.mg-pin-section-hdr):not(.mg-pin-section-sep),
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [data-mg="row-list"] > article,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] {
+  width: 92px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] [role="gridcell"],
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] [role="gridcell"] > div,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] [role="gridcell"] > div > div,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] [role="gridcell"] > div > div > div {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] a[role="link"] {
+  width: 72px !important;
+  height: 72px !important;
+  margin: 2px auto !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  overflow: hidden !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] a[role="link"] > div,
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] a[role="link"] > div > div {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+}
+/* Hide every non-avatar subtree inside chat rows & any row menu buttons */
+html.mg-active.mg-mode-avatars [data-mg-compact-hide],
+html.mg-active.mg-mode-avatars [data-mg="row-menu"],
+html.mg-active.mg-mode-avatars [data-mg="sidebar"] [role="row"] [aria-haspopup="menu"],
+html.mg-active.mg-mode-avatars .mg-pin-section-hdr span:last-child {
+  display: none !important;
+}
+html.mg-active.mg-mode-avatars [data-mg="row-avatar"],
+html.mg-active.mg-mode-avatars [data-mg="row-avatar"] > div {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+html.mg-active.mg-mode-avatars .mg-pin-section-hdr {
+  justify-content: center;
+  padding: 10px 4px 4px;
+  font-size: 9px;
+}
+html.mg-active.mg-mode-avatars .mg-pin-section-sep {
+  margin: 6px 14px;
+}
+html.mg-active.mg-mode-avatars .mg-ghost {
+  justify-content: center;
+  padding: 8px 0;
+  margin: 3px 10px;
+}
+html.mg-active.mg-mode-avatars .mg-ghost-meta,
+html.mg-active.mg-mode-avatars .mg-ghost-unpin {
+  display: none !important;
+}
+html.mg-active.mg-mode-avatars [data-mg-pinned="true"] [role="row"] a[role="link"] img {
+  box-shadow: 0 0 0 2px var(--mg-accent) !important;
+  border-radius: 50% !important;
+}
+
+/* --- Hidden Sidebar Mode --- */
+html.mg-active.mg-mode-hidden [data-mg="sidebar"] {
+  display: none !important;
+}
+
+/* --- Hide Right Info Panel --- */
+html.mg-active.mg-hide-info [data-mg="info-card"] {
+  display: none !important;
+}
+html.mg-active.mg-hide-info [data-mg="chat-card"] {
+  flex: 1 1 100% !important;
+  max-width: 100% !important;
+}
+
+/* --- Zen Mode (Hide 56px Top Facebook Banner with ZERO Dead Gap) --- */
+html.mg-active.mg-zen [role="banner"] {
+  display: none !important;
+}
+html.mg-active.mg-zen [data-mg="app-shell"] {
+  top: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+  max-height: 100vh !important;
+}
+html.mg-active.mg-zen [data-mg="sidebar"],
+html.mg-active.mg-zen [role="main"] {
+  height: 100vh !important;
+  max-height: 100vh !important;
+}
+
+/* --- Privacy Blur Mode (Boss Key Alt+B) --- */
+html.mg-active.mg-privacy [data-mg="sidebar"] [role="row"] a[role="link"],
+html.mg-active.mg-privacy [data-mg="sidebar"] .mg-ghost,
+html.mg-active.mg-privacy [role="listbox"] [role="option"],
+html.mg-active.mg-privacy [role="log"] [aria-roledescription="message"],
+html.mg-active.mg-privacy [data-mg="pinned-banner"],
+html.mg-active.mg-privacy [data-mg="chat-header"] h3,
+html.mg-active.mg-privacy [data-mg="chat-header"] h2,
+html.mg-active.mg-privacy [data-mg="chat-header"] img,
+html.mg-active.mg-privacy [data-mg="chat-header"] svg[role="img"],
+html.mg-active.mg-privacy [data-mg="chat-header"] [data-visualcompletion="ignore-dynamic"],
+html.mg-active.mg-privacy [data-mg="info-card"] h3,
+html.mg-active.mg-privacy [data-mg="info-card"] h2,
+html.mg-active.mg-privacy [data-mg="info-card"] img,
+html.mg-active.mg-privacy [data-mg="info-card"] svg[role="img"],
+html.mg-active.mg-privacy [data-mg="info-card"] [data-visualcompletion="ignore-dynamic"] {
+  filter: blur(8px) !important;
+  transition: filter 0.18s ease !important;
+}
+html.mg-active.mg-privacy [data-mg="sidebar"] [role="row"] a[role="link"]:hover,
+html.mg-active.mg-privacy [data-mg="sidebar"] .mg-ghost:hover,
+html.mg-active.mg-privacy [role="listbox"] [role="option"]:hover,
+html.mg-active.mg-privacy [role="log"] [aria-roledescription="message"]:hover,
+html.mg-active.mg-privacy [data-mg="pinned-banner"]:hover,
+html.mg-active.mg-privacy [data-mg="chat-header"]:hover h3,
+html.mg-active.mg-privacy [data-mg="chat-header"]:hover h2,
+html.mg-active.mg-privacy [data-mg="chat-header"]:hover img,
+html.mg-active.mg-privacy [data-mg="chat-header"]:hover svg[role="img"],
+html.mg-active.mg-privacy [data-mg="chat-header"]:hover [data-visualcompletion="ignore-dynamic"],
+html.mg-active.mg-privacy [data-mg="info-card"]:hover h3,
+html.mg-active.mg-privacy [data-mg="info-card"]:hover h2,
+html.mg-active.mg-privacy [data-mg="info-card"]:hover img,
+html.mg-active.mg-privacy [data-mg="info-card"]:hover svg[role="img"],
+html.mg-active.mg-privacy [data-mg="info-card"]:hover [data-visualcompletion="ignore-dynamic"] {
+  filter: none !important;
+}

@@ -1,0 +1,166 @@
+/* --- 9. Bulk Multi-Message Unsend (Select Mode + Action Bar) --- */
+.mg-chat-unsend-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  background: transparent;
+  color: var(--mwp-header-button-color, var(--mg-accent));
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
+}
+.mg-chat-unsend-btn:hover {
+  background: var(--hover-overlay, rgba(255, 255, 255, 0.1));
+}
+.mg-chat-unsend-btn.mg-on {
+  background: color-mix(in srgb, var(--mg-accent) 24%, transparent);
+  color: var(--mg-accent);
+}
+html:not(.mg-active) .mg-chat-unsend-btn,
+html:not(.mg-active) .mg-bulk-bar,
+html:not(.mg-select-mode) .mg-bulk-bar {
+  display: none !important;
+}
+
+/* Floating Bulk Action Bar pinned neatly at the top of the active message thread */
+.mg-bulk-bar {
+  position: fixed;
+  z-index: 99986;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--mg-surface, #14161f) 96%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--mg-accent) 40%, var(--mg-border, rgba(255, 255, 255, 0.12)));
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+  color: var(--mg-text, #eef0f6);
+  font: 500 12.5px/1.2 system-ui, -apple-system, sans-serif;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+.mg-bulk-bar[hidden] { display: none !important; }
+.mg-bulk-count {
+  font-weight: 700;
+  color: var(--mg-accent);
+  padding: 0 4px;
+  white-space: nowrap;
+}
+.mg-bulk-btn {
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--mg-surface-2, #1d202d) 88%, transparent);
+  color: var(--mg-text, #eef0f6);
+  font: 600 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+}
+.mg-bulk-btn:hover:not(:disabled) {
+  border-color: var(--mg-accent);
+  background: color-mix(in srgb, var(--mg-accent) 18%, transparent);
+}
+.mg-bulk-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.mg-bulk-btn-danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+.mg-bulk-btn-danger:hover:not(:disabled) {
+  background: #ef4444;
+  border-color: #ef4444;
+}
+.mg-bulk-btn-accent {
+  background: var(--mg-accent);
+  border-color: var(--mg-accent);
+  color: #fff;
+}
+.mg-bulk-btn-accent:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mg-accent) 84%, #fff);
+}
+.mg-bulk-prog {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--mg-text, #fff);
+}
+.mg-bulk-track {
+  width: 110px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.mg-bulk-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mg-accent);
+  transition: width 0.2s ease;
+}
+
+/* Interactive message highlighting & checkboxes during Select Mode */
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"] {
+  position: relative !important;
+  cursor: pointer !important;
+  border-radius: 12px !important;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+  user-select: none !important;
+}
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"]:hover {
+  background: color-mix(in srgb, var(--mg-accent) 10%, transparent) !important;
+}
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"].mg-msg-selected {
+  background: color-mix(in srgb, var(--mg-accent) 18%, transparent) !important;
+  box-shadow: inset 3px 0 0 var(--mg-accent) !important;
+}
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"]::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--mg-text-muted, #98a0b3) 65%, transparent);
+  background: color-mix(in srgb, var(--mg-surface, #14161f) 88%, transparent);
+  z-index: 6;
+  pointer-events: none;
+  box-sizing: border-box;
+  transition: all 0.14s ease;
+}
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"].mg-msg-selected::before {
+  border-color: var(--mg-accent);
+  background: var(--mg-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mg-accent) 30%, transparent);
+}
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"].mg-msg-selected::after {
+  content: '✓';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font: 800 11px/18px system-ui, sans-serif;
+  text-align: center;
+  color: #fff;
+  z-index: 7;
+  pointer-events: none;
+}
