@@ -397,15 +397,32 @@ export function isRealAvatarImg(img: Element | null | undefined): boolean {
   return true;
 }
 
+export function isRealAvatarSvg(sv: Element | null | undefined): boolean {
+  if (!sv) return false;
+  // Facebook renders masked/active-ring/group avatars as <svg role="img"> containing <image>
+  if (sv.querySelector('image')) return true;
+  if (sv.getAttribute('role') === 'img') return true;
+  const r = sv.getBoundingClientRect();
+  const w = r.width || Number(sv.getAttribute('width')) || parseFloat((sv as HTMLElement).style?.width || '') || 0;
+  const h = r.height || Number(sv.getAttribute('height')) || parseFloat((sv as HTMLElement).style?.height || '') || 0;
+  if (w >= 32 || h >= 32) return true;
+  const vb = sv.getAttribute('viewBox');
+  if (vb) {
+    const parts = vb.trim().split(/[\s,]+/).map(Number);
+    if (parts.length === 4 && (parts[2] >= 32 || parts[3] >= 32)) return true;
+  }
+  return false;
+}
+
 export function hasRealAvatarMedia(el: Element): boolean {
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'img') return isRealAvatarImg(el);
+  if (tag === 'svg') return isRealAvatarSvg(el);
   for (const im of el.querySelectorAll('img')) {
     if (isRealAvatarImg(im)) return true;
   }
   for (const sv of el.querySelectorAll('svg')) {
-    const r = sv.getBoundingClientRect();
-    const w = r.width || Number(sv.getAttribute('width')) || 0;
-    const h = r.height || Number(sv.getAttribute('height')) || 0;
-    if (w >= 32 || h >= 32) return true;
+    if (isRealAvatarSvg(sv)) return true;
   }
   return false;
 }

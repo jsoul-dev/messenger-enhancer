@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.6.2] - 2026-12-24
+
+### Fixed
+- Fixed avatars disappearing in **Avatars-Only** sidebar mode on chats with active/online status badges or `<svg>` masked avatars.
+
 ## [2.6.1] - 2026-12-24
 
 ### Changed

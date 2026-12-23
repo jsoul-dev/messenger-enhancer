@@ -25,13 +25,17 @@ function markNonAvatarNodes(root: Element): void {
     const el = ch as HTMLElement;
     if (hasRealAvatarMedia(el)) {
       el.removeAttribute('data-mg-compact-hide');
-      const hasText = Boolean(
-        el.querySelector('abbr, span[dir="auto"]') || (el.textContent || '').trim().length > 0,
-      );
-      if (hasText) {
+      const tag = el.tagName.toLowerCase();
+      // Only descend if this container still wraps actual chat text/timestamps (not hidden "Active now" avatar labels!)
+      const hasChatText =
+        tag !== 'img' && tag !== 'svg' && Boolean(el.querySelector('abbr, span[dir="auto"]'));
+      if (hasChatText) {
         markNonAvatarNodes(el);
       } else {
         el.dataset.mg = 'row-avatar';
+        el.querySelectorAll('[data-mg-compact-hide]').forEach((d) =>
+          d.removeAttribute('data-mg-compact-hide'),
+        );
       }
     } else {
       el.setAttribute('data-mg-compact-hide', '1');
