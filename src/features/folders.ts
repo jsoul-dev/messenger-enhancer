@@ -13,6 +13,7 @@ import {
 
 let folderBarEl: HTMLElement | null = null;
 let folderViewEl: HTMLElement | null = null;
+let dragFolderChatIdx = -1;
 
 export function renderFolderBar(): void {
   if (!onMessages() || !state.settings.enabled) {
@@ -95,7 +96,23 @@ export function renderFolderBar(): void {
   renderFolderView();
 }
 
+export function moveFolderChat(folderId: string, fromIdx: number, toIdx: number): void {
+  const f = state.folders.find((x) => x.id === folderId);
+  if (!f) return;
+  if (fromIdx < 0 || fromIdx >= f.chats.length || toIdx < 0 || toIdx >= f.chats.length) return;
+  if (fromIdx === toIdx) return;
+  const [item] = f.chats.splice(fromIdx, 1);
+  f.chats.splice(toIdx, 0, item);
+  f.chatIds = f.chats.map((c) => c.id);
+  saveFolders();
+  renderFolderView();
+  hooks.refreshDrawer();
+}
+
 export function renderFolderView(): void {
+  // Don't rebuild DOM mid-drag if background sync/applyAll fires
+  if (dragFolderChatIdx >= 0) return;
+
   const sidebar = document.querySelector('[data-mg="sidebar"]');
   const listPanel = sidebar?.querySelector('[data-mg="sb-list-panel"]');
   const activeFolder =
@@ -134,13 +151,7 @@ export function renderFolderView(): void {
   const pinnedSet = new Set(
     state.pins.filter((p) => (p.scope || 'inbox') === 'inbox').map((p) => p.id),
   );
-
-  // Sort pinned chats first inside the folder view
-  const sortedChats = [...activeFolder.chats].sort((a, b) => {
-    const ap = pinnedSet.has(a.id) ? 0 : 1;
-    const bp = pinnedSet.has(b.id) ? 0 : 1;
-    return ap - bp;
-  });
+  const chats = activeFolder.chats;
 
   const head = h(
     'div',
@@ -149,7 +160,7 @@ export function renderFolderView(): void {
       'span',
       { class: 'mg-fv-head-left' },
       h('span', { class: 'mg-folder-dot', style: { background: activeFolder.color } }),
-      h('span', {}, `${activeFolder.name} (${sortedChats.length})`),
+      h('span', {}, `${activeFolder.name} (${chats.length})`),
     ),
     h(
       'button',
@@ -166,18 +177,60 @@ export function renderFolderView(): void {
     ),
   );
 
-  const bodyNodes = sortedChats.length
-    ? sortedChats.map((c) => {
+  const clearDropClasses = () => {
+    folderViewEl
+      ?.querySelectorAll('.mg-fv-drop-top, .mg-fv-drop-bot, .mg-fv-dragging')
+      .forEach((n) => n.classList.remove('mg-fv-drop-top', 'mg-fv-drop-bot', 'mg-fv-dragging'));
+  };
+
+  const bodyNodes = chats.length
+    ? chats.map((c, idx) => {
         const shownName = displayNameOf(c.id, c.name);
         const initial = (shownName || '?').trim().charAt(0).toUpperCase();
         const makePh = () => h('span', { class: 'mg-fv-av mg-fv-ph' }, initial);
         let av: HTMLElement;
         if (c.img) {
-          av = h('img', { class: 'mg-fv-av', src: c.img, alt: '' });
+          av = h('img', { class: 'mg-fv-av', src: c.img, alt: '', draggable: 'false' });
           av.addEventListener('error', () => av.replaceWith(makePh()));
         } else {
           av = makePh();
         }
+
+        const upBtn =
+          idx > 0
+            ? h(
+                'button',
+                {
+                  class: 'mg-fv-rm',
+                  type: 'button',
+                  title: 'Move up',
+                  onClick: (e: MouseEvent) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    moveFolderChat(activeFolder.id, idx, idx - 1);
+                  },
+                },
+                svgIcon('up', 14),
+              )
+            : null;
+
+        const downBtn =
+          idx < chats.length - 1
+            ? h(
+                'button',
+                {
+                  class: 'mg-fv-rm',
+                  type: 'button',
+                  title: 'Move down',
+                  onClick: (e: MouseEvent) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    moveFolderChat(activeFolder.id, idx, idx + 1);
+                  },
+                },
+                svgIcon('down', 14),
+              )
+            : null;
 
         const rmBtn = h(
           'button',
@@ -194,11 +247,52 @@ export function renderFolderView(): void {
           svgIcon('close', 14),
         );
 
-        return h(
+        const rowEl = h(
           'a',
           {
             class: `mg-fv-row${currentThreadId === c.id ? ' mg-fv-current' : ''}`,
             href: c.href,
+            draggable: chats.length > 1 ? 'true' : 'false',
+            onDragStart: (e: DragEvent) => {
+              if (chats.length < 2) {
+                e.preventDefault();
+                return;
+              }
+              dragFolderChatIdx = idx;
+              rowEl.classList.add('mg-fv-dragging');
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(idx));
+              }
+            },
+            onDragOver: (e: DragEvent) => {
+              if (dragFolderChatIdx < 0 || dragFolderChatIdx === idx) return;
+              e.preventDefault();
+              if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+              const r = rowEl.getBoundingClientRect();
+              const before = e.clientY < r.top + r.height / 2;
+              rowEl.classList.toggle('mg-fv-drop-top', before);
+              rowEl.classList.toggle('mg-fv-drop-bot', !before);
+            },
+            onDragLeave: () => {
+              rowEl.classList.remove('mg-fv-drop-top', 'mg-fv-drop-bot');
+            },
+            onDrop: (e: DragEvent) => {
+              e.preventDefault();
+              const fromIdx = dragFolderChatIdx;
+              const r = rowEl.getBoundingClientRect();
+              const before = e.clientY < r.top + r.height / 2;
+              dragFolderChatIdx = -1;
+              clearDropClasses();
+              if (fromIdx < 0 || fromIdx === idx) return;
+              let targetIdx = before ? idx : idx + 1;
+              if (fromIdx < targetIdx) targetIdx -= 1;
+              moveFolderChat(activeFolder.id, fromIdx, targetIdx);
+            },
+            onDragEnd: () => {
+              dragFolderChatIdx = -1;
+              clearDropClasses();
+            },
             onClick: (e: MouseEvent) => {
               if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
               e.preventDefault();
@@ -217,8 +311,9 @@ export function renderFolderView(): void {
             h('span', { class: 'mg-fv-name' }, shownName),
             h('span', { class: 'mg-fv-sub' }, pinnedSet.has(c.id) ? 'Pinned' : activeFolder.name),
           ),
-          rmBtn,
+          h('div', { class: 'mg-fv-actions' }, upBtn, downBtn, rmBtn),
         );
+        return rowEl;
       })
     : [
         h(

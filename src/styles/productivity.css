@@ -105,6 +105,7 @@ html.mg-mode-hidden .mg-folder-view {
   font: 400 13px/1.5 system-ui, sans-serif;
 }
 .mg-fv-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -112,7 +113,7 @@ html.mg-mode-hidden .mg-folder-view {
   border-radius: 14px;
   text-decoration: none !important;
   color: var(--mg-text, #eef0f6) !important;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, opacity 0.14s ease;
   cursor: pointer;
 }
 .mg-fv-row:hover {
@@ -121,6 +122,29 @@ html.mg-mode-hidden .mg-folder-view {
 .mg-fv-row.mg-fv-current {
   background: color-mix(in srgb, var(--mg-accent) 15%, transparent);
   box-shadow: inset 3px 0 0 var(--mg-accent);
+}
+.mg-fv-row.mg-fv-dragging {
+  opacity: 0.42;
+}
+.mg-fv-row.mg-fv-drop-top::before,
+.mg-fv-row.mg-fv-drop-bot::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--mg-accent, #ff4f9a);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--mg-accent, #ff4f9a) 70%, transparent);
+  pointer-events: none;
+}
+.mg-fv-row.mg-fv-drop-top::before { top: -2px; }
+.mg-fv-row.mg-fv-drop-bot::after { bottom: -2px; }
+.mg-fv-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
 }
 .mg-fv-av {
   width: 48px;

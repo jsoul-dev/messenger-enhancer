@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.7.0] - 2026-12-24
+
+### Added
+- Added drag-and-drop and hover `↑` / `↓` arrow reordering for chats inside custom chat folders (persisted across reloads and cloud sync).
+
 ## [2.6.3] - 2026-12-24
 
 ### Fixed
