@@ -463,8 +463,25 @@ export function renderToolsTab(
         return;
       }
       const existing = state.snippets.find((s) => s.trigger === trig);
-      if (existing) existing.text = body;
-      else state.snippets.push({ id: 'sn_' + Date.now().toString(36), trigger: trig, text: body });
+      if (existing) {
+        if (existing.text === body) {
+          toast(`No changes to ${trig}`);
+          return;
+        }
+        confirmModal({
+          title: `Overwrite snippet "${trig}"?`,
+          message: `A snippet with trigger "${trig}" already exists. Replace its reply text with the new content?`,
+          confirmLabel: 'Overwrite',
+          onConfirm: () => {
+            existing.text = body;
+            saveSnippets();
+            rerender();
+            toast(`Updated snippet ${trig}`);
+          },
+        });
+        return;
+      }
+      state.snippets.push({ id: 'sn_' + Date.now().toString(36), trigger: trig, text: body });
       saveSnippets();
       rerender();
       toast(`Saved snippet ${trig}`);

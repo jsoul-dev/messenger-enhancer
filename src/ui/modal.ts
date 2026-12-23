@@ -46,6 +46,7 @@ export interface ConfirmOptions {
   confirmLabel?: string;
   danger?: boolean;
   onConfirm: () => void;
+  onCancel?: () => void;
 }
 
 export function confirmModal(opts: ConfirmOptions): void {
@@ -54,7 +55,18 @@ export function confirmModal(opts: ConfirmOptions): void {
     h(
       'div',
       { class: 'mg-btn-row' },
-      h('button', { class: 'mg-btn', type: 'button', onClick: closeModal }, 'Cancel'),
+      h(
+        'button',
+        {
+          class: 'mg-btn',
+          type: 'button',
+          onClick: () => {
+            closeModal();
+            opts.onCancel?.();
+          },
+        },
+        'Cancel',
+      ),
       h(
         'button',
         {

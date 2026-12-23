@@ -100,7 +100,19 @@ export function renderCloudTab(drawerBody: HTMLElement, rerender: () => void): v
               state.cloud.gistToken = tokenInput.value.trim();
               state.cloud.gistId = gistIdInput.value.trim();
               saveCloud();
-              void cloudPush(false);
+              if (!state.cloud.gistToken || !state.cloud.gistId) {
+                void cloudPush(false);
+                return;
+              }
+              confirmModal({
+                title: 'Overwrite GitHub Gist?',
+                message:
+                  'This will overwrite your existing cloud backup in GitHub Gist with your current local settings, pins, folders, notes, aliases, and snippets.',
+                confirmLabel: 'Push & Overwrite',
+                onConfirm: () => {
+                  void cloudPush(false);
+                },
+              });
             },
           },
           'Push to Cloud',

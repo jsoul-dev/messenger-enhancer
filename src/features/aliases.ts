@@ -1,7 +1,7 @@
 import { hooks } from '@/state/hooks';
 import { saveAliases, state } from '@/state/store';
 import type { RowInfo } from '@/typings';
-import { closeModal, openModal } from '@/ui/modal';
+import { closeModal, confirmModal, openModal } from '@/ui/modal';
 import { h, toast } from '@/utils/dom';
 import { onMessages, parseThreadId } from '@/utils/messengerDom';
 import { syncPinsAndRows } from './pins';
@@ -96,8 +96,17 @@ export function openAliasModal(info: Partial<RowInfo> | null | undefined): void 
               class: 'mg-btn',
               type: 'button',
               onClick: () => {
-                setChatAlias(info, '');
-                closeModal();
+                confirmModal({
+                  title: `Remove alias "${current}"?`,
+                  message: `Restore the original chat name "${orig}"?`,
+                  confirmLabel: 'Reset Original',
+                  onConfirm: () => {
+                    setChatAlias(info, '');
+                  },
+                  onCancel: () => {
+                    openAliasModal(info);
+                  },
+                });
               },
             },
             'Reset Original',

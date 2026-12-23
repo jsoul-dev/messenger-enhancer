@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.8.5] - 2026-12-24
+
+### Added
+- Added confirmation modals before overwriting an existing GitHub Gist on **Push to Cloud**, resetting a local alias via **Reset Original** in the Rename Chat modal, and overwriting an existing `!snippet` trigger.
+
 ## [2.8.4] - 2026-12-24
 
 ### Added
