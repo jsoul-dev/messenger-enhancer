@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.8.0] - 2026-12-24
+
+### Added
+- Added **Override All Chat Themes** (`Off` / `Default Blue` / `Match Theme`) under **Settings → Theme** to replace per-chat Messenger wallpapers, headers, composer icons, and message bubble colors with a clean, uniform default or theme-matched look.
+
 ## [2.7.6] - 2026-12-24
 
 ### Changed

@@ -22,10 +22,15 @@ export function applyThemeTokens(): void {
   r.style.setProperty('--mg-sb-width', `${state.settings.sidebarWidth}px`);
   r.style.setProperty('--mg-info-width', `${state.settings.infoWidth}px`);
   r.style.setProperty('--mg-msg-font', `${state.settings.messageFontSize}px`);
+  r.style.setProperty(
+    '--mg-chat-override-accent',
+    state.settings.chatThemeOverride === 'theme' ? accent : '#0084ff',
+  );
 
   r.classList.toggle('mg-on-messages', inMessages);
   r.classList.toggle('mg-active', active);
   r.classList.toggle('mg-theme-on', active);
+  r.classList.toggle('mg-override-chat-theme', active && state.settings.chatThemeOverride !== 'off');
   r.classList.toggle('mg-glow', active && !!state.settings.ambientGlow);
   r.classList.toggle('mg-clean-sb', active && !!state.settings.cleanScrollbars);
   r.classList.toggle('mg-hide-page-sb', active && !!state.settings.hidePageScrollbar);

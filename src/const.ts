@@ -203,6 +203,7 @@ export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   theme: 'midnightRose',
   customAccent: '',
+  chatThemeOverride: 'off',
   ambientGlow: true,
   cleanScrollbars: true,
   hidePageScrollbar: true,

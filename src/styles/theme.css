@@ -21,6 +21,81 @@ html.mg-active.mg-hide-profile-dot [data-mg="profile-dot"] {
   display: none !important;
 }
 
+/* --- Override All Per-Chat Themes (Default Blue or Active Enhancer Theme) --- */
+html.mg-active.mg-override-chat-theme [role="main"],
+html.mg-active.mg-override-chat-theme [role="main"] [style*="--"],
+html.mg-active.mg-override-chat-theme [data-mg="chat-card"] {
+  --chat-composer-button-color: var(--mg-chat-override-accent, #0084ff) !important;
+  --chat-composer-input-background-color: var(--mg-surface-2) !important;
+  --chat-composer-background-color: var(--mg-surface) !important;
+  --chat-footer-background-color: var(--mg-surface) !important;
+  --chat-header-background-color: var(--mg-surface) !important;
+  --chat-thread-header-background-color: var(--mg-surface) !important;
+  --chat-background-color: var(--mg-surface) !important;
+  --chat-thread-background-color: var(--mg-surface) !important;
+  --chat-incoming-message-bubble-background-color: var(--mg-bubble-in) !important;
+  --chat-incoming-message-bubble-color: var(--mg-text) !important;
+  --chat-incoming-message-text-color: var(--mg-text) !important;
+  --chat-outgoing-message-bubble-background-color: var(--mg-chat-override-accent, #0084ff) !important;
+  --chat-outgoing-message-bubble-color: #ffffff !important;
+  --chat-outgoing-message-text-color: #ffffff !important;
+  --chat-replied-message-background-color: var(--mg-surface-2) !important;
+  --chat-primary-button-color: var(--mg-chat-override-accent, #0084ff) !important;
+  --chat-accent-color: var(--mg-chat-override-accent, #0084ff) !important;
+  --chat-hot-like-color: var(--mg-chat-override-accent, #0084ff) !important;
+  --messenger-card-background: var(--mg-surface) !important;
+  --messenger-reply-background: var(--mg-surface-2) !important;
+  --surface-background: var(--mg-surface) !important;
+  --card-background: var(--mg-surface) !important;
+  --card-background-flat: var(--mg-surface-2) !important;
+  --accent: var(--mg-chat-override-accent, #0084ff) !important;
+}
+
+html.mg-active.mg-override-chat-theme [data-mg-theme-bg="1"] {
+  display: none !important;
+}
+
+html.mg-active.mg-override-chat-theme [data-mg-theme-surface="1"] {
+  background-color: var(--mg-surface) !important;
+  background-image: none !important;
+}
+
+html.mg-active.mg-override-chat-theme [data-mg="chat-card"] [role="region"][aria-label="Thread composer"] [role="textbox"] {
+  color: var(--mg-text) !important;
+}
+
+html.mg-active.mg-override-chat-theme [data-mg="chat-header"] [role="button"] svg:not(:has(image)),
+html.mg-active.mg-override-chat-theme [data-mg="chat-card"] [role="region"][aria-label="Thread composer"] [role="button"] svg:not(:has(image)) {
+  color: var(--mg-chat-override-accent, #0084ff) !important;
+  fill: var(--mg-chat-override-accent, #0084ff) !important;
+}
+
+html.mg-active.mg-override-chat-theme [data-mg="chat-header"] [role="button"] svg:not(:has(image)) path:not([fill="none"]):not([fill="#fff"]):not([fill="#ffffff"]):not([fill="white"]),
+html.mg-active.mg-override-chat-theme [data-mg="chat-header"] [role="button"] svg:not(:has(image)) circle:not([fill="none"]):not([fill="#fff"]):not([fill="#ffffff"]):not([fill="white"]),
+html.mg-active.mg-override-chat-theme [data-mg="chat-card"] [role="region"][aria-label="Thread composer"] [role="button"] svg:not(:has(image)) path:not([fill="none"]):not([fill="#fff"]):not([fill="#ffffff"]):not([fill="white"]),
+html.mg-active.mg-override-chat-theme [data-mg="chat-card"] [role="region"][aria-label="Thread composer"] [role="button"] svg:not(:has(image)) circle:not([fill="none"]):not([fill="#fff"]):not([fill="#ffffff"]):not([fill="white"]) {
+  fill: var(--mg-chat-override-accent, #0084ff) !important;
+}
+
+html.mg-active.mg-override-chat-theme [data-mg-out-bubble="1"] {
+  background-color: var(--mg-chat-override-accent, #0084ff) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+html.mg-active.mg-override-chat-theme [data-mg-out-bubble="1"] [dir="auto"],
+html.mg-active.mg-override-chat-theme [data-mg-out-bubble="1"] a {
+  color: #ffffff !important;
+}
+
+html.mg-active.mg-override-chat-theme [data-mg-in-bubble="1"] {
+  background-color: var(--mg-bubble-in) !important;
+  background-image: none !important;
+  color: var(--mg-text) !important;
+}
+html.mg-active.mg-override-chat-theme [data-mg-in-bubble="1"] [dir="auto"] {
+  color: var(--mg-text) !important;
+}
+
 /* Chat list Back-to-Top floating pill (auto-appears when scrolled down) */
 .mg-back-top {
   position: fixed;

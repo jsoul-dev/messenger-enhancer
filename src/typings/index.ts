@@ -1,4 +1,5 @@
 export type ListMode = 'full' | 'avatars' | 'hidden';
+export type ChatThemeOverride = 'off' | 'default' | 'theme';
 export type DrawerTab = 'appearance' | 'layout' | 'pins' | 'tools' | 'cloud';
 export type ToolsSubtab = 'folders' | 'notes' | 'aliases' | 'snippets' | 'format';
 
@@ -33,6 +34,7 @@ export interface Settings {
   enabled: boolean;
   theme: ThemeId;
   customAccent: string;
+  chatThemeOverride: ChatThemeOverride;
   ambientGlow: boolean;
   cleanScrollbars: boolean;
   hidePageScrollbar: boolean;

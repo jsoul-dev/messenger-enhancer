@@ -9,6 +9,7 @@ import {
   syncBulkSelectionClasses,
   toggleBulkSelectMode,
 } from '@/features/bulkUnsend';
+import { syncChatThemeOverride } from '@/features/chatThemeOverride';
 import {
   initComposerPopoverFix,
   tryFixNativeComposerPopover,
@@ -64,6 +65,7 @@ function applyAll(): void {
     return;
   }
   tagLayout();
+  syncChatThemeOverride();
   renderFolderBar();
   syncPinsAndRows();
   applyActiveChatAliases();
@@ -178,6 +180,15 @@ new MutationObserver(() => {
   }
 }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
+let logThemeTimer = 0;
+function scheduleLogThemeSync(): void {
+  if (logThemeTimer || state.settings.chatThemeOverride === 'off') return;
+  logThemeTimer = window.setTimeout(() => {
+    logThemeTimer = 0;
+    syncChatThemeOverride();
+  }, 60);
+}
+
 // Watch DOM child additions for SPA navigation, context menus, and lazy-loaded chat rows
 let syncMainGuard = false;
 const syncMainBeforePaint = () => {
@@ -185,6 +196,7 @@ const syncMainBeforePaint = () => {
   syncMainGuard = true;
   try {
     tagLayout();
+    syncChatThemeOverride();
     applyActiveChatAliases();
     mountChatNoteButton();
     mountInfoPanelActions();
@@ -224,7 +236,10 @@ const observer = new MutationObserver((mutations) => {
       const el = node as Element;
       tryEnhanceRowContextMenu(el);
       tryFixNativeComposerPopover(el);
-      if (el.closest?.('[role="log"]')) continue;
+      if (el.closest?.('[role="log"]')) {
+        if (state.settings.chatThemeOverride !== 'off') scheduleLogThemeSync();
+        continue;
+      }
 
       if (
         !needMainSync &&

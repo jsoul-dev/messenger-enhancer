@@ -2,7 +2,7 @@
 
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
 
-[![Version](https://img.shields.io/badge/version-2.7.6-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
+[![Version](https://img.shields.io/badge/version-2.8.0-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-install-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
@@ -26,6 +26,7 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
 ### Curated Themes & Visual Polish
 - **6 Dark & Light Mode Aware Presets**: *Midnight Rose*, *Aurora Violet*, *Ocean Glass*, *Emerald Noir*, *Amber Dusk*, and *Native +*.
 - **Custom Accent Color**: Override any preset's accent color with a live color picker.
+- **Override All Chat Themes**: Strip per-chat Messenger wallpapers, gradients, and custom colors across every conversation (`Off` / `Default Blue` / `Match Theme`).
 - **Ambient Glow & Typography**: Optional ambient radial aura behind the chat canvas, message font scaling (`13px–18px`), account red-dot hiding, and ultra-thin auto-fading scrollbars.
 
 ### Pin Chats to Top

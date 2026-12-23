@@ -53,6 +53,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const out = { ...DEFAULT_SETTINGS, ...rec } as Settings & Record<string, unknown>;
   delete out.glassCards;
   if (!THEMES[out.theme as ThemeId]) out.theme = DEFAULT_SETTINGS.theme;
+  if (!['off', 'default', 'theme'].includes(out.chatThemeOverride)) out.chatThemeOverride = 'off';
   if (!['full', 'avatars', 'hidden'].includes(out.listMode)) out.listMode = 'full';
   out.sidebarWidth = Math.min(420, Math.max(260, Number(out.sidebarWidth) || 350));
   out.infoWidth = Math.min(480, Math.max(240, Number(out.infoWidth) || 350));

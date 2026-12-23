@@ -1,8 +1,9 @@
 import { THEMES } from '@/const';
+import { syncChatThemeOverride } from '@/features/chatThemeOverride';
 import { applyThemeTokens } from '@/features/theme';
 import { hooks } from '@/state/hooks';
 import { saveSettings, state } from '@/state/store';
-import type { ThemeId } from '@/typings';
+import type { ChatThemeOverride, ThemeId } from '@/typings';
 import { h } from '@/utils/dom';
 import { makeToggleRow } from './helpers';
 
@@ -61,6 +62,34 @@ export function renderAppearanceTab(drawerBody: HTMLElement, rerender: () => voi
       )
     : null;
 
+  const chatOverrideModes: [ChatThemeOverride, string][] = [
+    ['off', 'Off'],
+    ['default', 'Default Blue'],
+    ['theme', 'Match Theme'],
+  ];
+
+  const chatOverrideSeg = h(
+    'div',
+    { class: 'mg-seg' },
+    chatOverrideModes.map(([mode, label]) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: state.settings.chatThemeOverride === mode ? 'mg-seg-on' : '',
+          onClick: () => {
+            state.settings.chatThemeOverride = mode;
+            saveSettings();
+            applyThemeTokens();
+            syncChatThemeOverride();
+            rerender();
+          },
+        },
+        label,
+      ),
+    ),
+  );
+
   const fontVal = h('small', {}, `${state.settings.messageFontSize}px`);
   const fontRange = h('input', {
     class: 'mg-range',
@@ -108,6 +137,17 @@ export function renderAppearanceTab(drawerBody: HTMLElement, rerender: () => voi
         ),
         h('div', { class: 'mg-color-wrap' }, resetAccentBtn, accentPicker),
       ),
+    ),
+    h(
+      'div',
+      { class: 'mg-section' },
+      h('p', { class: 'mg-section-title' }, 'Override All Chat Themes'),
+      h(
+        'small',
+        { style: { color: 'var(--mg-text-muted)' } },
+        'Replaces per-chat Messenger wallpapers, colors, icons & bubbles with a uniform look',
+      ),
+      chatOverrideSeg,
     ),
     h(
       'div',
