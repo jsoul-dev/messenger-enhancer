@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.8.1] - 2026-12-24
+
+### Fixed
+- Removed vertical scrolling and flex-shrinking on `.mg-folder-bar` so all stacked folder rows render at full height with no scrollbar.
+
 ## [2.8.0] - 2026-12-24
 
 ### Added

@@ -2,13 +2,12 @@
 .mg-folder-bar {
   display: flex;
   flex-wrap: wrap;
+  flex: 0 0 auto !important;
   align-items: center;
   gap: 6px;
   padding: 4px 14px 8px;
-  max-height: 112px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
+  height: auto !important;
+  overflow: visible !important;
   box-sizing: border-box;
   width: 100%;
 }
