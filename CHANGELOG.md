@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.5.1] - 2026-12-24
+
+### Fixed
+- Fixed Facebook Messenger's `/silent` and `@mention` popovers appearing misaligned at the pre-expanded textbox position when typing `/` or `@` as the first character in an empty chatbox.
+
 ## [2.5.0] - 2026-12-24
 
 ### Changed

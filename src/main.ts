@@ -9,6 +9,10 @@ import {
   syncBulkSelectionClasses,
   toggleBulkSelectMode,
 } from '@/features/bulkUnsend';
+import {
+  initComposerPopoverFix,
+  tryFixNativeComposerPopover,
+} from '@/features/composerPopover';
 import { initContextMenuTracking, tryEnhanceRowContextMenu } from '@/features/contextMenu';
 import { renderFolderBar, renderFolderView } from '@/features/folders';
 import {
@@ -152,6 +156,7 @@ if (typeof GM_addValueChangeListener === 'function') {
 
 // Initialize listeners & bootstrap
 initSidebarScrollTracker();
+initComposerPopoverFix();
 initFormatterListeners();
 initBulkUnsendListeners();
 initContextMenuTracking();
@@ -196,6 +201,7 @@ const observer = new MutationObserver((mutations) => {
       if (node.nodeType !== 1) continue;
       const el = node as Element;
       tryEnhanceRowContextMenu(el);
+      tryFixNativeComposerPopover(el);
       if (el.closest?.('[role="log"]')) continue;
       if (
         el.matches?.('[role="row"], [role="navigation"], [role="main"], [role="tablist"], [role="feed"], article') ||
