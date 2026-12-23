@@ -2,7 +2,7 @@
 
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
 
-[![Version](https://img.shields.io/badge/version-2.5.1-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
+[![Version](https://img.shields.io/badge/version-2.6.0-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-install-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
@@ -36,7 +36,7 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
 ### Collapsible & Distraction-Free Layout
 - **3-Mode Chat Sidebar (`Alt+C`)**: Full (resizable `260px–420px`) → Compact Avatars-Only Rail (`92px` with floating hover name tooltips) → Hidden (with a sleek left-edge expand handle).
 - **Collapse Filter Tabs & Search (`Alt+T`)**: Hide `All / Unread / Groups / Communities` tabs or the Search bar for maximum chat list density.
-- **Hide Right Info Panel (`Alt+I`)**: Expand the active conversation to full width.
+- **Resizable & Hideable Right Info Panel (`Alt+I`)**: Adjust the right info panel width (`240px–480px`) or hide it completely to expand the active conversation to full width.
 - **Zen Mode (`Alt+H`)**: Hide the `56px` Facebook top navbar with zero dead gap for a clean desktop-app feel.
 - **Privacy Blur (`Alt+B`)**: Blurs chat names, previews, avatars, and message bubbles until hovered.
 

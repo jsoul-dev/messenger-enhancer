@@ -20,6 +20,7 @@ export function applyThemeTokens(): void {
   r.style.setProperty('--mg-text', palette.text);
   r.style.setProperty('--mg-text-muted', palette.textMuted);
   r.style.setProperty('--mg-sb-width', `${state.settings.sidebarWidth}px`);
+  r.style.setProperty('--mg-info-width', `${state.settings.infoWidth}px`);
   r.style.setProperty('--mg-msg-font', `${state.settings.messageFontSize}px`);
 
   r.classList.toggle('mg-on-messages', inMessages);

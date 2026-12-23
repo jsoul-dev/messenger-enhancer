@@ -39,6 +39,7 @@ export interface Settings {
   hideProfileDot: boolean;
   listMode: ListMode;
   sidebarWidth: number;
+  infoWidth: number;
   collapseTabs: boolean;
   collapseSearch: boolean;
   hideInfo: boolean;

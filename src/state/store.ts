@@ -55,6 +55,7 @@ export function normalizeSettings(raw: unknown): Settings {
   if (!THEMES[out.theme as ThemeId]) out.theme = DEFAULT_SETTINGS.theme;
   if (!['full', 'avatars', 'hidden'].includes(out.listMode)) out.listMode = 'full';
   out.sidebarWidth = Math.min(420, Math.max(260, Number(out.sidebarWidth) || 350));
+  out.infoWidth = Math.min(480, Math.max(240, Number(out.infoWidth) || 340));
   out.messageFontSize = Math.min(18, Math.max(13, Number(out.messageFontSize) || 15));
   out.preloadPages = Math.min(25, Math.max(1, Math.round(Number(out.preloadPages) || 5)));
   out.preloadUntilAll = Boolean(out.preloadUntilAll);

@@ -48,6 +48,23 @@ export function renderLayoutTab(drawerBody: HTMLElement, rerender: () => void): 
     onChange: () => saveSettings(),
   });
 
+  const infoWidthVal = h('small', {}, `${state.settings.infoWidth}px`);
+  const infoWidthRange = h('input', {
+    class: 'mg-range',
+    type: 'range',
+    min: 240,
+    max: 480,
+    step: 10,
+    value: state.settings.infoWidth,
+    disabled: state.settings.hideInfo ? true : null,
+    onInput: (e: Event) => {
+      state.settings.infoWidth = Number((e.target as HTMLInputElement).value);
+      infoWidthVal.textContent = `${state.settings.infoWidth}px`;
+      applyThemeTokens();
+    },
+    onChange: () => saveSettings(),
+  });
+
   drawerBody.append(
     h(
       'div',
@@ -93,7 +110,19 @@ export function renderLayoutTab(drawerBody: HTMLElement, rerender: () => void): 
           state.settings.hideInfo = v;
           saveSettings();
           hooks.applyAll();
+          rerender();
         },
+      ),
+      h(
+        'div',
+        { class: 'mg-row', style: state.settings.hideInfo ? { opacity: '0.45' } : undefined },
+        h(
+          'div',
+          { class: 'mg-row-label' },
+          h('strong', {}, 'Right Info Panel Width'),
+          infoWidthVal,
+        ),
+        infoWidthRange,
       ),
       makeToggleRow(
         'Zen Mode (Hide Top Navbar)',

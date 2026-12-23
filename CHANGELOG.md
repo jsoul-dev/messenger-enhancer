@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.6.0] - 2026-12-24
+
+### Added
+- Added **Right Info Panel Width** slider (`240px–480px`, default `340px`) in **Settings → Layout** with live resize preview.
+
 ## [2.5.1] - 2026-12-24
 
 ### Fixed

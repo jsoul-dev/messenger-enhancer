@@ -209,6 +209,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideProfileDot: true,
   listMode: 'full',
   sidebarWidth: 350,
+  infoWidth: 340,
   collapseTabs: false,
   collapseSearch: false,
   hideInfo: false,

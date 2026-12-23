@@ -238,7 +238,7 @@ export function tagLayout(): { sidebar?: HTMLElement | null; main?: HTMLElement 
           if (c === el) return false;
           if (c.dataset.mg === 'info-card') return true;
           const r = c.getBoundingClientRect();
-          return r.width >= 220 && r.height >= 300;
+          return r.width >= 200 && r.height >= 300;
         });
         if (visibleSibs.length === 1) {
           const sib = visibleSibs[0];
