@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.8.6] - 2026-12-24
+
+### Fixed
+- Fixed **Unpin chat** in the chat row `…` context menu appearing to do nothing (dismissing Facebook's menu dispatched a synchronous `Escape` event right after `togglePin()` opened the confirmation modal, immediately closing it).
+
 ## [2.8.5] - 2026-12-24
 
 ### Added

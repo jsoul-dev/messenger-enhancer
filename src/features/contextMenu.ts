@@ -98,8 +98,12 @@ export function tryEnhanceRowContextMenu(addedNode: Element): void {
       onClick: (e: MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        togglePin(info);
         dismissFacebookMenu(menuEl, trigger);
+        if (isPinned) {
+          setTimeout(() => togglePin(info), 60);
+        } else {
+          togglePin(info);
+        }
       },
     },
     svgIcon(isPinned ? 'pinFilled' : 'pin', 18),
