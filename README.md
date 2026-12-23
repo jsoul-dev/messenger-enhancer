@@ -1,29 +1,27 @@
-<div align="center">
-
 # Messenger Enhancer
 
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
 
 [![Version](https://img.shields.io/badge/version-2.4.1-ff4f9a?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](./LICENSE)
+[![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-install-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
 [![Vite + Monkey](https://img.shields.io/badge/built%20with-vite--plugin--monkey-8b5cf6?style=flat-square)](https://github.com/lisonge/vite-plugin-monkey)
-[![Trusted Types Safe](https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-06b6d4?style=flat-square)](#architecture)
+[![Trusted Types Safe](https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-06b6d4?style=flat-square)](#architecture--development)
 
 Built directly against Facebook Messenger's live DOM and CSS variables — **zero external runtime dependencies** and **zero `innerHTML` usage** for full Trusted Types CSP compliance.
-
-</div>
 
 ---
 
 ## Installation
 
-Install a userscript manager first (**[Violentmonkey](https://violentmonkey.github.io/)** recommended; also compatible with Tampermonkey):
+Install a userscript manager first (**[Violentmonkey](https://violentmonkey.github.io/)** recommended; also compatible with Tampermonkey), then pick any install source below:
 
 | Source | Install Link | Notes |
 | :--- | :--- | :--- |
-| **GitHub (Direct)** | **[Install `messenger-enhancer.user.js`](https://raw.githubusercontent.com/jsoul-dev/messenger-enhancer/dist/messenger-enhancer.user.js)** | Auto-updated from the `dist` branch |
-| **GitHub Releases** | **[Latest Release](https://github.com/jsoul-dev/messenger-enhancer/releases/latest)** | Versioned `.user.js` & `.meta.js` downloads |
+| **Greasy Fork** | **[Install from Greasy Fork](https://greasyfork.org/en/scripts/612549-messenger-enhancer)** | Recommended · Auto-synced from this repository |
+| **GitHub Direct (`dist` branch)** | **[Install `messenger-enhancer.user.js`](https://raw.githubusercontent.com/jsoul-dev/messenger-enhancer/dist/messenger-enhancer.user.js)** | 1-click direct install hosted on this repo |
+| **GitHub Releases** | **[Latest Release Download](https://github.com/jsoul-dev/messenger-enhancer/releases/latest/download/messenger-enhancer.user.js)** | Versioned release assets ([all releases](https://github.com/jsoul-dev/messenger-enhancer/releases)) |
 
 After installing, visit **`https://www.facebook.com/messages`** and click the **Sparkle** icon next to Facebook's top-right account controls (or press `Alt+G`) to open the Settings drawer.
 
@@ -136,8 +134,8 @@ npm run format
 
 ## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before submitting a pull request.
+Contributions are welcome! Please read [CONTRIBUTING.md](https://github.com/jsoul-dev/messenger-enhancer/blob/main/CONTRIBUTING.md) before submitting a pull request.
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+Released under the [MIT License](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE).
