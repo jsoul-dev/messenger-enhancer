@@ -16,6 +16,7 @@ import {
   closeSnippetPopup,
   getFormatButton,
   getSnippetPopupEl,
+  isSlashPopupActive,
   mountComposerSnippetButton,
 } from './snippets';
 
@@ -548,6 +549,17 @@ export function initFormatterListeners(): void {
   );
 
   // Global composer listeners for live `/` snippet autocomplete & outside click dismissal
+  // Messenger's Lexical editor intercepts `beforeinput` (preventDefault) on Backspace/Delete and
+  // first-character inserts into an empty paragraph, suppressing native `input` events — so we
+  // also re-check right after Lexical reconciles via `beforeinput` (deferred), `keyup`, and `selectionchange`.
+  let slashCheckTimer = 0;
+  const scheduleSlashCheck = (tb: HTMLElement | null) => {
+    window.clearTimeout(slashCheckTimer);
+    slashCheckTimer = window.setTimeout(() => {
+      checkComposerSlashTrigger(tb || getActiveComposerTextbox());
+    }, 0);
+  };
+
   document.addEventListener(
     'input',
     (e) => {
@@ -561,6 +573,51 @@ export function initFormatterListeners(): void {
     },
     true,
   );
+
+  document.addEventListener(
+    'beforeinput',
+    (e) => {
+      const tb = (e.target as Element | null)?.closest<HTMLElement>(
+        '[role="textbox"][contenteditable="true"]',
+      );
+      if (tb && tb.closest('[role="main"]')) {
+        scheduleSlashCheck(tb);
+        closeFormatBar();
+      }
+    },
+    true,
+  );
+
+  const SLASH_NAV_KEYS = new Set([
+    'ArrowUp',
+    'ArrowDown',
+    'Tab',
+    'Enter',
+    'Escape',
+    'Shift',
+    'Control',
+    'Alt',
+    'Meta',
+  ]);
+  document.addEventListener(
+    'keyup',
+    (e) => {
+      if (SLASH_NAV_KEYS.has(e.key)) return;
+      const tb = (e.target as Element | null)?.closest<HTMLElement>(
+        '[role="textbox"][contenteditable="true"]',
+      );
+      if (tb && tb.closest('[role="main"]')) {
+        scheduleSlashCheck(tb);
+      }
+    },
+    true,
+  );
+
+  document.addEventListener('selectionchange', () => {
+    if (isSlashPopupActive()) {
+      scheduleSlashCheck(getActiveComposerTextbox());
+    }
+  });
 
   document.addEventListener(
     'pointerdown',

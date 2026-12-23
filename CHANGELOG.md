@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.4.3] - 2026-12-23
+
+### Fixed
+- Fixed `/` quick-reply snippet popup staying open after backspacing the slash in Messenger's Lexical composer (and fixed first-character slash detection when typing into an empty chatbox).
+
 ## [2.4.2] - 2026-12-23
 
 ### Changed

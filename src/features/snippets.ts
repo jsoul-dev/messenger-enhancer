@@ -20,6 +20,10 @@ export function getSnippetPopupEl(): HTMLElement | null {
   return snippetPopup;
 }
 
+export function isSlashPopupActive(): boolean {
+  return Boolean(snippetPopup && !snippetPopup.hidden && snippetSlashCtx);
+}
+
 export function closeSnippetPopup(): void {
   if (snippetPopup) snippetPopup.hidden = true;
   snippetMatches = [];
@@ -220,13 +224,20 @@ export function checkComposerSlashTrigger(tb: HTMLElement | null): void {
     return;
   }
 
+  const prevQuery =
+    snippetSlashCtx && snippetSlashCtx.textNode === sel.anchorNode
+      ? (snippetSlashCtx.textNode.nodeValue || '')
+          .slice(snippetSlashCtx.startOffset, snippetSlashCtx.endOffset)
+          .toLowerCase()
+      : '';
+
   snippetSlashCtx = {
     tb,
     textNode: sel.anchorNode,
     startOffset: sel.anchorOffset - match[1].length,
     endOffset: sel.anchorOffset,
   };
-  snippetActiveIdx = 0;
+  if (prevQuery !== query) snippetActiveIdx = 0;
   const composer = tb.closest('[role="region"]') || tb;
   renderSnippetPopup(matched, composer, 'Snippets · Tab/Enter to insert');
 }
