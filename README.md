@@ -15,13 +15,9 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
 
 ## Installation
 
-Install a userscript manager first ([Violentmonkey](https://violentmonkey.github.io/) recommended; also compatible with Tampermonkey), then choose an install source:
-
-- **[Greasy Fork](https://greasyfork.org/en/scripts/612549-messenger-enhancer)** — Recommended, auto-synced from this repository
-- **[GitHub Direct Install](https://raw.githubusercontent.com/jsoul-dev/messenger-enhancer/dist/messenger-enhancer.user.js)** — 1-click install hosted on the `dist` branch
-- **[GitHub Releases](https://github.com/jsoul-dev/messenger-enhancer/releases/latest)** — Versioned builds ([direct `.user.js` download](https://github.com/jsoul-dev/messenger-enhancer/releases/latest/download/messenger-enhancer.user.js))
-
-After installing, open [facebook.com/messages](https://www.facebook.com/messages) and click the **Sparkle** icon next to Facebook's top-right account controls (or press `Alt+G`) to open Settings.
+1. Install a userscript manager ([Violentmonkey](https://violentmonkey.github.io/) recommended; also compatible with Tampermonkey).
+2. **[Install Messenger Enhancer on Greasy Fork](https://greasyfork.org/en/scripts/612549-messenger-enhancer)** *(auto-synced with automatic updates)*.
+3. Open [facebook.com/messages](https://www.facebook.com/messages) and click the **Sparkle** icon next to Facebook's top-right account controls (or press `Alt+G`) to open Settings.
 
 ---
 
