@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.9.3] - 2026-12-26
+
+### Fixed
+- Hidden the duplicate hover **Forward** button on image/media messages that already display Messenger's built-in `↥` Forward/Share button.
+
 ## [2.9.2] - 2026-12-26
 
 ### Fixed

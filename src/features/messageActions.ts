@@ -677,6 +677,17 @@ function clearToolbarActions(toolbar: HTMLElement): void {
   });
 }
 
+function hasNativeForwardButton(toolbar: HTMLElement, msgEl: HTMLElement | null): boolean {
+  const scope = toolbar.closest<HTMLElement>('[role="article"], [role="row"]') || msgEl || toolbar;
+  const btns = [...scope.querySelectorAll<HTMLElement>('[role="button"]')].filter(
+    (b) => !b.closest('[data-mg-msg-actions="1"]'),
+  );
+  return btns.some((b) => {
+    const lbl = (b.getAttribute('aria-label') || '').trim().toLowerCase();
+    return /\b(forward|share)\b/.test(lbl);
+  });
+}
+
 function enhanceToolbar(toolbar: HTMLElement): void {
   const s = state.settings;
   if (!s.enabled || !s.msgQuickActions || !onMessages()) {
@@ -716,13 +727,14 @@ function enhanceToolbar(toolbar: HTMLElement): void {
   const msgText = extractMessageText(msgEl);
   const hasText = msgText.length > 0;
   const canEdit = isMessageLikelyEditable(msgEl, moreBtn, isMine, hasText);
+  const showForward = s.msgActionForward && !tombstone && !hasNativeForwardButton(toolbar, msgEl);
 
   const existing = toolbar.querySelector<HTMLElement>('[data-mg-msg-actions="1"]');
   const sig = [
     s.msgActionCopy && hasText ? 'c' : '',
     s.msgActionEdit && canEdit ? 'e' : '',
     s.msgActionPin && !tombstone ? 'p' : '',
-    s.msgActionForward && !tombstone ? 'f' : '',
+    showForward ? 'f' : '',
     s.msgActionUnsend ? 'u' : '',
     s.msgHideMoreBtn ? 'h' : '',
     isMine ? 'M' : 'O',
@@ -737,7 +749,7 @@ function enhanceToolbar(toolbar: HTMLElement): void {
     const hasPromoted = Boolean(
       (s.msgActionEdit && canEdit) ||
         (s.msgActionPin && !tombstone) ||
-        (s.msgActionForward && !tombstone) ||
+        showForward ||
         s.msgActionUnsend,
     );
     if (s.msgHideMoreBtn && hasPromoted) moreWrap.dataset.mgMoreWrap = '1';
@@ -792,7 +804,7 @@ function enhanceToolbar(toolbar: HTMLElement): void {
     );
   }
 
-  if (s.msgActionForward && !tombstone) {
+  if (showForward) {
     promotedNativeCount++;
     btns.push(
       makeActionBtn('forward', 'Forward message', '', (btn) => {
