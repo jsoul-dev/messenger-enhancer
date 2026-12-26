@@ -22,7 +22,11 @@ import {
   initFormatterListeners,
   toggleFormatPopover,
 } from '@/features/formatter';
-import { refreshMessageToolbars, tryEnhanceMessageToolbar } from '@/features/messageActions';
+import {
+  refreshMessageToolbars,
+  tryCleanupMessageToolbar,
+  tryEnhanceMessageToolbar,
+} from '@/features/messageActions';
 import { closeNotePopover, mountChatNoteButton, mountInfoPanelActions } from '@/features/notes';
 import { syncPinsAndRows } from '@/features/pins';
 import { initSidebarScrollTracker, maybePreloadPins, resetPreloadDone } from '@/features/preload';
@@ -233,6 +237,12 @@ const observer = new MutationObserver((mutations) => {
   let needLightSync = false;
 
   for (const m of mutations) {
+    if (m.removedNodes.length && m.target.nodeType === 1) {
+      const targetEl = m.target as Element;
+      if (targetEl.closest?.('[role="log"]')) {
+        tryCleanupMessageToolbar(targetEl);
+      }
+    }
     for (const node of m.addedNodes) {
       if (node.nodeType !== 1) continue;
       const el = node as Element;

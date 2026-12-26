@@ -2,6 +2,13 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.9.1] - 2026-12-26
+
+### Fixed
+- Fixed Message Hover Quick Actions showing permanently on unhovered messages and images (only injects while Messenger mounts the native `⋮` More button on hover, and immediately removes injected buttons on unhover via `removedNodes`).
+- Fixed targeting the `☺` React button instead of the `⋮` More button (`aria-haspopup="menu"` matched React first, hiding `☺` and placing quick actions on the bubble side instead of replacing `⋮` on the outer side).
+- Improved **Edit** button time-window detection by walking Messenger's `[role="log"]` list container to read preceding date/time dividers (`Thu 4:21 AM`, `Fri 8:01 PM`, `2:59 PM`) and `Sent Xm/Xh/Xd ago` delivery labels accurately.
+
 ## [2.9.0] - 2026-12-26
 
 ### Added

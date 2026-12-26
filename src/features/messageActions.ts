@@ -6,6 +6,7 @@ import { onMessages } from '@/utils/messengerDom';
 type NativeMenuAction = 'edit' | 'unsend' | 'forward' | 'pin';
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
+const TOOLBAR_SEL = '[role="toolbar"][aria-label="Message actions"]';
 const nonEditableMsgs = new WeakSet<Element>();
 let actionRunning = false;
 
@@ -157,6 +158,26 @@ function triggerReactPress(el: HTMLElement | null): boolean {
   return false;
 }
 
+// Specifically find the ⋮ More button (never the ☺ React, ↩ Reply, or ↥ Share/Forward buttons!)
+function findMoreButton(toolbar: HTMLElement): HTMLElement | null {
+  const buttons = [...toolbar.querySelectorAll<HTMLElement>('[role="button"]')].filter(
+    (b) => !b.closest('[data-mg-msg-actions="1"]'),
+  );
+  const byLabel = buttons.find((b) => {
+    const lbl = (b.getAttribute('aria-label') || '').trim().toLowerCase();
+    return lbl === 'more' || lbl.startsWith('more ');
+  });
+  if (byLabel) return byLabel;
+
+  const byPopup = buttons.find((b) => {
+    if (b.getAttribute('aria-haspopup') !== 'menu') return false;
+    const lbl = (b.getAttribute('aria-label') || '').trim().toLowerCase();
+    if (/(react|emoji|reply|forward|share|like|love)/i.test(lbl)) return false;
+    return true;
+  });
+  return byPopup || null;
+}
+
 function isMessageTombstone(el: Element | null): boolean {
   if (!el) return false;
   const lbl = (el.getAttribute('aria-label') || '').toLowerCase();
@@ -172,15 +193,30 @@ function isMessageTombstone(el: Element | null): boolean {
 function isMessageMine(
   msgEl: HTMLElement | null,
   moreBtn: HTMLElement | null,
-  isMoreFirstInDom: boolean,
+  toolbar: HTMLElement,
 ): boolean {
   const moreLbl = (moreBtn?.getAttribute('aria-label') || '').toLowerCase();
   if (moreLbl.includes('your message')) return true;
   if (moreLbl.includes("'s message") || moreLbl.includes('\u2019s message')) return false;
   const msgLbl = msgEl?.getAttribute('aria-label') || '';
   if (/,\s*You:/i.test(msgLbl) || /^You sent\b/i.test(msgLbl)) return true;
-  // Fallback: in Messenger LTR layout, outgoing message toolbars place More (⋮) first (outer left)
-  return isMoreFirstInDom;
+
+  // Geometric fallback: outgoing messages in LTR sit on the right half, with toolbar to the left of the bubble
+  if (msgEl) {
+    const log = msgEl.closest('[role="log"]');
+    const tbRect = toolbar.getBoundingClientRect();
+    const bubble = msgEl.querySelector<HTMLElement>('[dir="auto"]');
+    if (bubble && tbRect.width > 0) {
+      const bRect = bubble.getBoundingClientRect();
+      if (bRect.width > 0) return tbRect.right <= bRect.left + 20;
+    }
+    if (log) {
+      const lr = log.getBoundingClientRect();
+      const mr = msgEl.getBoundingClientRect();
+      return mr.left + mr.width / 2 > lr.left + lr.width / 2;
+    }
+  }
+  return false;
 }
 
 function findMessageContainerFromToolbar(toolbar: HTMLElement): HTMLElement | null {
@@ -213,7 +249,7 @@ function walkTextWithBreaks(node: Node): string {
 }
 
 const META_LABEL_RE =
-  /^(edited|unsent|sent(?:\s+.+)?|seen(?:\s+by\s+.+)?|delivered|sending|you replied to.+|.+ replied to.+)$/i;
+  /^(edited|unsent|sent(?:\s+.+)?|seen(?:\s+by\s+.+)?|delivered|sending|you replied to.+|.+ replied to.+|giphy)$/i;
 
 function extractMessageText(msgEl: HTMLElement | null): string {
   if (!msgEl || isMessageTombstone(msgEl)) return '';
@@ -222,7 +258,7 @@ function extractMessageText(msgEl: HTMLElement | null): string {
 
   for (const el of candidates) {
     if (!isVisible(el)) continue;
-    // Skip anything inside toolbars, our actions, quoted reply buttons, reactions, headings, or link preview cards
+    // Skip toolbars, our actions, quoted reply buttons, reactions, headings, and link preview cards
     if (
       el.closest(
         '[role="toolbar"], .mg-msg-actions, [role="button"], [role="heading"], [role="tooltip"], [role="status"], h1, h2, h3, h4, h5, h6, abbr, a[href]',
@@ -230,7 +266,6 @@ function extractMessageText(msgEl: HTMLElement | null): string {
     ) {
       continue;
     }
-    // Skip parent containers if a nested [dir="auto"] already holds the leaf text
     if (el.querySelector('[dir="auto"]')) continue;
 
     const text = walkTextWithBreaks(el).replace(/\r\n/g, '\n').trim();
@@ -257,10 +292,8 @@ function parseTimestampMs(val: unknown): number | null {
     return null;
   }
   if (typeof val === 'string' && /^\d{10,13}$/.test(val)) {
-    const n = Number(val);
-    return parseTimestampMs(n);
+    return parseTimestampMs(Number(val));
   }
-  // Meta LSDB I64 tuple: [high, low]
   if (
     Array.isArray(val) &&
     val.length === 2 &&
@@ -341,50 +374,95 @@ function inspectFiberEditability(el: HTMLElement | null): boolean | null {
   return null;
 }
 
-function checkDomTimestampTooOld(msgEl: HTMLElement): boolean {
-  // Check relative delivery text nearby (e.g. "Sent 1h ago", "Sent 25m ago", "Sent 2d ago")
-  const row = msgEl.closest<HTMLElement>('[role="row"]') || msgEl;
-  const searchScope = row.parentElement || row;
-  const txt = (row.textContent || '') + ' ' + (row.nextElementSibling?.textContent || '');
-  const relMatch = txt.match(/\bSent\s+(\d+)\s*([mhdwy])\s+ago\b/i);
-  if (relMatch) {
-    const num = Number(relMatch[1]);
-    const unit = relMatch[2].toLowerCase();
-    if (unit !== 'm') return true;
-    if (num >= 15) return true;
+function findLogListItem(msgEl: HTMLElement): HTMLElement {
+  const log = msgEl.closest('[role="log"]');
+  let cur: HTMLElement = msgEl;
+  while (cur.parentElement && cur.parentElement !== log) {
+    const parent = cur.parentElement;
+    if (
+      parent.children.length >= 2 &&
+      parent.querySelectorAll('[aria-roledescription="message"]').length >= 2
+    ) {
+      return cur;
+    }
+    cur = parent;
+  }
+  return cur;
+}
+
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+function isDividerLabelOld(label: string): boolean | null {
+  const clean = label.trim();
+  if (!clean || clean.length > 48) return null;
+
+  // Check "Yesterday", month names, or explicit years
+  if (
+    /\b(yesterday|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|20\d\d)\b/i.test(clean)
+  ) {
+    return true;
   }
 
-  // Check nearest preceding date/time divider in the message list
-  let prev = row.previousElementSibling;
+  // Check weekday prefixes like "Thu 4:21 AM" or "Fri 8:01 PM"
+  const wdMatch = clean.match(/^(sun|mon|tue|wed|thu|fri|sat)\b/i);
+  if (wdMatch) {
+    const todayWd = WEEKDAYS[new Date().getDay()];
+    if (wdMatch[1].toLowerCase() !== todayWd) return true;
+  }
+
+  // Check clock time (e.g. "2:59 PM", "4:41 PM", "16:41", "Sat 4:41 PM")
+  const tm = clean.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (tm) {
+    let hr = Number(tm[1]);
+    const min = Number(tm[2]);
+    const mer = (tm[3] || '').toUpperCase();
+    if (mer === 'PM' && hr < 12) hr += 12;
+    if (mer === 'AM' && hr === 12) hr = 0;
+    const d = new Date();
+    d.setHours(hr, min, 0, 0);
+    const diff = Date.now() - d.getTime();
+    // Allow 25m slack from a group's header timestamp since follow-up messages share the same header
+    if (diff > 25 * 60 * 1000) return true;
+    return false;
+  }
+
+  return null;
+}
+
+function checkDomTimestampTooOld(msgEl: HTMLElement): boolean {
+  const itemWrap = findLogListItem(msgEl);
+
+  // 1. Check relative delivery text on this row or immediately below it (e.g. "Sent 21m ago", "Sent 2d ago")
+  const checkRel = (text: string): boolean | null => {
+    const m = text.match(/\bSent\s+(\d+)\s*([mhdwy])\s+ago\b/i);
+    if (!m) return null;
+    const num = Number(m[1]);
+    const unit = m[2].toLowerCase();
+    if (unit !== 'm') return true;
+    return num >= 15;
+  };
+
+  const selfRel = checkRel(itemWrap.textContent || '');
+  if (selfRel !== null) return selfRel;
+
+  const nextSib = itemWrap.nextElementSibling;
+  if (nextSib && !nextSib.querySelector('[aria-roledescription="message"]')) {
+    const nextRel = checkRel(nextSib.textContent || '');
+    if (nextRel !== null) return nextRel;
+  }
+
+  // 2. Walk backward through log list siblings to find the nearest time/date divider
+  let prev = itemWrap.previousElementSibling;
   let steps = 0;
-  while (prev && steps < 12) {
-    const label = (prev.textContent || '').trim();
-    if (label && label.length <= 40 && !prev.querySelector('[aria-roledescription="message"]')) {
-      if (
-        /\b(yesterday|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|20\d\d)\b/i.test(
-          label,
-        )
-      ) {
-        return true;
-      }
-      const tm = label.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
-      if (tm) {
-        let hr = Number(tm[1]);
-        const min = Number(tm[2]);
-        const mer = (tm[3] || '').toUpperCase();
-        if (mer === 'PM' && hr < 12) hr += 12;
-        if (mer === 'AM' && hr === 12) hr = 0;
-        const d = new Date();
-        d.setHours(hr, min, 0, 0);
-        // Allow 30m margin from group header timestamp since messages in a group share one header
-        if (Date.now() - d.getTime() > 30 * 60 * 1000) return true;
-        break;
-      }
+  while (prev && steps < 40) {
+    if (!prev.querySelector('[aria-roledescription="message"]')) {
+      const verdict = isDividerLabelOld(prev.textContent || '');
+      if (verdict !== null) return verdict;
     }
     prev = prev.previousElementSibling;
     steps++;
   }
-  void searchScope;
+
   return false;
 }
 
@@ -566,73 +644,78 @@ function makeActionBtn(
   return btn;
 }
 
+function clearToolbarActions(toolbar: HTMLElement): void {
+  toolbar.querySelectorAll('[data-mg-msg-actions="1"]').forEach((el) => el.remove());
+  toolbar.querySelectorAll<HTMLElement>('[data-mg-more-wrap="1"]').forEach((el) => {
+    delete el.dataset.mgMoreWrap;
+  });
+}
+
 function enhanceToolbar(toolbar: HTMLElement): void {
   const s = state.settings;
-  const existing = toolbar.querySelector<HTMLElement>('[data-mg-msg-actions="1"]');
-  const oldMoreWrap = toolbar.querySelector<HTMLElement>('[data-mg-more-wrap="1"]');
-
   if (!s.enabled || !s.msgQuickActions || !onMessages()) {
-    existing?.remove();
-    if (oldMoreWrap) delete oldMoreWrap.dataset.mgMoreWrap;
+    clearToolbarActions(toolbar);
     return;
   }
 
-  const moreBtn = toolbar.querySelector<HTMLElement>('[role="button"][aria-haspopup="menu"]');
-  const msgEl = findMessageContainerFromToolbar(toolbar);
-
-  // Locate the direct flex row inside toolbar holding More / Reply / React buttons
-  let btnRow: HTMLElement = toolbar;
-  let moreWrap: HTMLElement | null = null;
-  if (moreBtn) {
-    let cur: HTMLElement | null = moreBtn.parentElement;
-    while (cur && cur !== toolbar) {
-      if (cur.querySelectorAll('[role="button"]').length >= 2) {
-        btnRow = cur;
-        break;
-      }
-      cur = cur.parentElement;
-    }
-    let w: HTMLElement | null = moreBtn;
-    while (w && w.parentElement && w.parentElement !== btnRow) {
-      w = w.parentElement;
-    }
-    if (w && w.parentElement === btnRow) moreWrap = w;
+  // Messenger mounts [role="toolbar"] permanently on every message; ONLY enhance while actively hovered
+  // (when Messenger mounts the native ⋮ More button inside the toolbar).
+  const moreBtn = findMoreButton(toolbar);
+  if (!moreBtn || !moreBtn.isConnected || !isVisible(toolbar)) {
+    clearToolbarActions(toolbar);
+    return;
   }
 
-  // Determine whether More (⋮) sits at the DOM start (outgoing) or end (incoming) of btnRow
-  const nativeChildren = [...btnRow.children].filter(
-    (c) => !(c as HTMLElement).dataset?.mgMsgActions,
-  );
-  const isMoreFirstInDom = Boolean(moreWrap && nativeChildren[0] === moreWrap);
-  const isMine = isMessageMine(msgEl, moreBtn, isMoreFirstInDom);
+  // Find the direct flex row inside toolbar holding More (⋮) / Reply / React
+  let btnRow: HTMLElement = toolbar;
+  let cur: HTMLElement | null = moreBtn.parentElement;
+  while (cur && cur !== toolbar) {
+    if (cur.querySelectorAll('[role="button"]').length >= 2) {
+      btnRow = cur;
+      break;
+    }
+    cur = cur.parentElement;
+  }
+  let moreWrap: HTMLElement | null = moreBtn;
+  while (moreWrap && moreWrap.parentElement && moreWrap.parentElement !== btnRow) {
+    moreWrap = moreWrap.parentElement;
+  }
+  if (!moreWrap || moreWrap.parentElement !== btnRow) {
+    moreWrap = moreBtn;
+  }
+
+  const msgEl = findMessageContainerFromToolbar(toolbar);
+  const isMine = isMessageMine(msgEl, moreBtn, toolbar);
   const tombstone = isMessageTombstone(msgEl);
   const msgText = extractMessageText(msgEl);
   const hasText = msgText.length > 0;
-  const canEdit = Boolean(moreBtn && isMessageLikelyEditable(msgEl, moreBtn, isMine, hasText));
+  const canEdit = isMessageLikelyEditable(msgEl, moreBtn, isMine, hasText);
 
+  const existing = toolbar.querySelector<HTMLElement>('[data-mg-msg-actions="1"]');
   const sig = [
     s.msgActionCopy && hasText ? 'c' : '',
     s.msgActionEdit && canEdit ? 'e' : '',
-    s.msgActionPin && moreBtn && !tombstone ? 'p' : '',
-    s.msgActionForward && moreBtn && !tombstone ? 'f' : '',
-    s.msgActionUnsend && moreBtn ? 'u' : '',
+    s.msgActionPin && !tombstone ? 'p' : '',
+    s.msgActionForward && !tombstone ? 'f' : '',
+    s.msgActionUnsend ? 'u' : '',
     s.msgHideMoreBtn ? 'h' : '',
-    isMoreFirstInDom ? 'L' : 'R',
     isMine ? 'M' : 'O',
   ].join('|');
 
-  if (existing && existing.dataset.mgMaSig === sig && existing.parentElement === btnRow) {
-    if (moreWrap) {
-      const hasPromoted = Boolean(
-        moreBtn &&
-          ((s.msgActionEdit && canEdit) ||
-            (s.msgActionPin && !tombstone) ||
-            (s.msgActionForward && !tombstone) ||
-            s.msgActionUnsend),
-      );
-      if (s.msgHideMoreBtn && hasPromoted) moreWrap.dataset.mgMoreWrap = '1';
-      else delete moreWrap.dataset.mgMoreWrap;
-    }
+  // Clear any stale data-mg-more-wrap on other elements (e.g. if React reused DOM nodes)
+  toolbar.querySelectorAll<HTMLElement>('[data-mg-more-wrap="1"]').forEach((el) => {
+    if (el !== moreWrap) delete el.dataset.mgMoreWrap;
+  });
+
+  if (existing && existing.dataset.mgMaSig === sig && existing.parentElement === moreWrap.parentElement) {
+    const hasPromoted = Boolean(
+      (s.msgActionEdit && canEdit) ||
+        (s.msgActionPin && !tombstone) ||
+        (s.msgActionForward && !tombstone) ||
+        s.msgActionUnsend,
+    );
+    if (s.msgHideMoreBtn && hasPromoted) moreWrap.dataset.mgMoreWrap = '1';
+    else delete moreWrap.dataset.mgMoreWrap;
     return;
   }
 
@@ -665,51 +748,47 @@ function enhanceToolbar(toolbar: HTMLElement): void {
     );
   }
 
-  if (moreBtn) {
-    if (s.msgActionEdit && canEdit) {
-      promotedNativeCount++;
-      btns.push(
-        makeActionBtn('edit', 'Edit message', '', (btn) => {
-          void runNativeMenuAction('edit', moreBtn, msgEl, btn);
-        }),
-      );
-    }
-
-    if (s.msgActionPin && !tombstone) {
-      promotedNativeCount++;
-      btns.push(
-        makeActionBtn('pin', 'Pin / unpin message', '', (btn) => {
-          void runNativeMenuAction('pin', moreBtn, msgEl, btn);
-        }),
-      );
-    }
-
-    if (s.msgActionForward && !tombstone) {
-      promotedNativeCount++;
-      btns.push(
-        makeActionBtn('forward', 'Forward message', '', (btn) => {
-          void runNativeMenuAction('forward', moreBtn, msgEl, btn);
-        }),
-      );
-    }
-
-    if (s.msgActionUnsend) {
-      promotedNativeCount++;
-      btns.push(
-        makeActionBtn('trash', isMine ? 'Unsend message' : 'Remove message', 'mg-ma-danger', (btn) => {
-          void runNativeMenuAction('unsend', moreBtn, msgEl, btn);
-        }),
-      );
-    }
+  if (s.msgActionEdit && canEdit) {
+    promotedNativeCount++;
+    btns.push(
+      makeActionBtn('edit', 'Edit message', '', (btn) => {
+        void runNativeMenuAction('edit', moreBtn, msgEl, btn);
+      }),
+    );
   }
 
-  // Only allow hiding the native ⋮ button when we actually promoted at least one menu action outside
-  if (moreWrap) {
-    if (s.msgHideMoreBtn && promotedNativeCount > 0) {
-      moreWrap.dataset.mgMoreWrap = '1';
-    } else {
-      delete moreWrap.dataset.mgMoreWrap;
-    }
+  if (s.msgActionPin && !tombstone) {
+    promotedNativeCount++;
+    btns.push(
+      makeActionBtn('pin', 'Pin / unpin message', '', (btn) => {
+        void runNativeMenuAction('pin', moreBtn, msgEl, btn);
+      }),
+    );
+  }
+
+  if (s.msgActionForward && !tombstone) {
+    promotedNativeCount++;
+    btns.push(
+      makeActionBtn('forward', 'Forward message', '', (btn) => {
+        void runNativeMenuAction('forward', moreBtn, msgEl, btn);
+      }),
+    );
+  }
+
+  if (s.msgActionUnsend) {
+    promotedNativeCount++;
+    btns.push(
+      makeActionBtn('trash', isMine ? 'Unsend message' : 'Remove message', 'mg-ma-danger', (btn) => {
+        void runNativeMenuAction('unsend', moreBtn, msgEl, btn);
+      }),
+    );
+  }
+
+  // Only hide the native ⋮ button when we actually promoted at least one menu action outside
+  if (s.msgHideMoreBtn && promotedNativeCount > 0) {
+    moreWrap.dataset.mgMoreWrap = '1';
+  } else {
+    delete moreWrap.dataset.mgMoreWrap;
   }
 
   if (!btns.length) {
@@ -719,34 +798,45 @@ function enhanceToolbar(toolbar: HTMLElement): void {
 
   const group = existing || h('div', { class: 'mg-msg-actions', dataset: { mgMsgActions: '1' } });
   group.dataset.mgMaSig = sig;
-  group.classList.toggle('mg-ma-start', isMoreFirstInDom);
-  group.classList.toggle('mg-ma-end', !isMoreFirstInDom);
   group.replaceChildren(...btns);
 
-  if (group.parentElement !== btnRow) {
-    btnRow.append(group);
+  // Place right at the ⋮ More button's slot (works identically for LTR, RTL, row, and row-reverse!)
+  const parent = moreWrap.parentElement;
+  if (parent && (group.parentElement !== parent || group.nextElementSibling !== moreWrap)) {
+    parent.insertBefore(group, moreWrap);
   }
 }
 
 export function tryEnhanceMessageToolbar(addedNode: Element): void {
   if (!state.settings.enabled || !state.settings.msgQuickActions || !onMessages()) return;
   if (addedNode.closest?.('[data-mg-msg-actions="1"]')) return;
-  const sel = '[role="toolbar"][aria-label="Message actions"]';
   const toolbars = new Set<HTMLElement>();
-  const enclosing = addedNode.closest?.<HTMLElement>(sel);
+  const enclosing = addedNode.closest?.<HTMLElement>(TOOLBAR_SEL);
   if (enclosing) {
     toolbars.add(enclosing);
   } else {
-    addedNode.querySelectorAll<HTMLElement>(sel).forEach((tb) => toolbars.add(tb));
+    addedNode.querySelectorAll<HTMLElement>(TOOLBAR_SEL).forEach((tb) => toolbars.add(tb));
   }
   for (const tb of toolbars) {
     enhanceToolbar(tb);
   }
 }
 
+export function tryCleanupMessageToolbar(targetNode: Element): void {
+  if (!onMessages()) return;
+  if (targetNode.closest?.('[data-mg-msg-actions="1"]')) return;
+  const enclosing = targetNode.closest?.<HTMLElement>(TOOLBAR_SEL);
+  if (enclosing) {
+    enhanceToolbar(enclosing);
+    return;
+  }
+  targetNode.querySelectorAll<HTMLElement>(TOOLBAR_SEL).forEach((tb) => {
+    if (tb.querySelector('[data-mg-msg-actions="1"]')) {
+      enhanceToolbar(tb);
+    }
+  });
+}
+
 export function refreshMessageToolbars(): void {
-  const toolbars = document.querySelectorAll<HTMLElement>(
-    '[role="toolbar"][aria-label="Message actions"]',
-  );
-  toolbars.forEach((tb) => enhanceToolbar(tb));
+  document.querySelectorAll<HTMLElement>(TOOLBAR_SEL).forEach((tb) => enhanceToolbar(tb));
 }
