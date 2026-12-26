@@ -6,6 +6,8 @@ All notable changes to **Messenger Enhancer** are documented in this file.
 
 ### Fixed
 - Fixed Message Hover Quick Actions appearing on unhovered image/media messages (Messenger keeps the `⋮` More node pre-mounted with hidden styling on media messages; `.mg-msg-actions` now stays strictly hidden via CSS until the message row or toolbar is actually hovered or focused).
+- Mirrored quick action button order symmetrically on your own messages (`flex-direction: row-reverse`) so **Copy / Edit** stay closest to the bubble and **Unsend / Remove** stays on the far outer edge on both sent and received messages.
+- Fixed **Copy** accidentally including floating/screen-reader timestamp text (e.g. `2:59 PM`) on link messages by filtering `role="tooltip"`, `<time>`/`<abbr>`, `position: fixed/absolute`, and visually-hidden child nodes during text extraction.
 
 ## [2.9.1] - 2026-12-26
 

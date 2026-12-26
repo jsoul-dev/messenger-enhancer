@@ -233,6 +233,31 @@ function findMessageContainerFromToolbar(toolbar: HTMLElement): HTMLElement | nu
   return toolbar.parentElement;
 }
 
+function isHiddenOrFloatingMeta(el: HTMLElement): boolean {
+  const role = el.getAttribute('role');
+  if (role === 'tooltip' || role === 'status' || role === 'toolbar' || role === 'button') {
+    return true;
+  }
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'time' || tag === 'abbr') return true;
+  const cs = getComputedStyle(el);
+  if (
+    cs.display === 'none' ||
+    cs.visibility === 'hidden' ||
+    cs.position === 'fixed' ||
+    cs.position === 'absolute' ||
+    cs.clip === 'rect(0px, 0px, 0px, 0px)' ||
+    cs.clipPath === 'inset(50%)'
+  ) {
+    return true;
+  }
+  if (cs.display !== 'contents') {
+    const r = el.getBoundingClientRect();
+    if (r.width <= 1 || r.height <= 1) return true;
+  }
+  return false;
+}
+
 function walkTextWithBreaks(node: Node): string {
   if (node.nodeType === 3) return node.nodeValue || '';
   if (node.nodeType !== 1) return '';
@@ -241,6 +266,7 @@ function walkTextWithBreaks(node: Node): string {
   if (tag === 'br') return '\n';
   if (tag === 'img') return el.getAttribute('alt') || '';
   if (el.getAttribute('aria-hidden') === 'true' && !el.querySelector('img[alt]')) return '';
+  if (isHiddenOrFloatingMeta(el)) return '';
   let out = '';
   for (const child of el.childNodes) {
     out += walkTextWithBreaks(child);
@@ -249,7 +275,7 @@ function walkTextWithBreaks(node: Node): string {
 }
 
 const META_LABEL_RE =
-  /^(edited|unsent|sent(?:\s+.+)?|seen(?:\s+by\s+.+)?|delivered|sending|you replied to.+|.+ replied to.+|giphy)$/i;
+  /^(edited|unsent|sent(?:\s+.+)?|seen(?:\s+by\s+.+)?|delivered|sending|you replied to.+|.+ replied to.+|giphy|\d{1,2}:\d{2}\s*(?:am|pm)?|(?:sun|mon|tue|wed|thu|fri|sat|yesterday)\s+\d{1,2}:\d{2}\s*(?:am|pm)?)$/i;
 
 function extractMessageText(msgEl: HTMLElement | null): string {
   if (!msgEl || isMessageTombstone(msgEl)) return '';
@@ -798,6 +824,8 @@ function enhanceToolbar(toolbar: HTMLElement): void {
 
   const group = existing || h('div', { class: 'mg-msg-actions', dataset: { mgMsgActions: '1' } });
   group.dataset.mgMaSig = sig;
+  // Mirror button order outward from the bubble so Copy/Edit stay closest to the bubble and Trash stays farthest out on BOTH sides
+  group.classList.toggle('mg-ma-mine', isMine);
   group.replaceChildren(...btns);
 
   // Place right at the ⋮ More button's slot (works identically for LTR, RTL, row, and row-reverse!)

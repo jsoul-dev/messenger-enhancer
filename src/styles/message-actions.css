@@ -8,6 +8,9 @@
   pointer-events: none;
   transition: opacity 0.12s ease;
 }
+.mg-msg-actions.mg-ma-mine {
+  flex-direction: row-reverse;
+}
 [role='row']:hover .mg-msg-actions,
 [role='row']:focus-within .mg-msg-actions,
 [aria-roledescription='message']:hover .mg-msg-actions,
