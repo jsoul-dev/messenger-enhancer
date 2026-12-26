@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.9.2] - 2026-12-26
+
+### Fixed
+- Fixed Message Hover Quick Actions appearing on unhovered image/media messages (Messenger keeps the `⋮` More node pre-mounted with hidden styling on media messages; `.mg-msg-actions` now stays strictly hidden via CSS until the message row or toolbar is actually hovered or focused).
+
 ## [2.9.1] - 2026-12-26
 
 ### Fixed

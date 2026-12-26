@@ -4,6 +4,20 @@
   align-items: center;
   gap: 2px;
   flex: 0 0 auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+[role='row']:hover .mg-msg-actions,
+[role='row']:focus-within .mg-msg-actions,
+[aria-roledescription='message']:hover .mg-msg-actions,
+[aria-roledescription='message']:focus-within .mg-msg-actions,
+[role='article']:hover .mg-msg-actions,
+[role='article']:focus-within .mg-msg-actions,
+[role='toolbar']:hover .mg-msg-actions,
+[role='toolbar']:focus-within .mg-msg-actions {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .mg-ma-btn {
