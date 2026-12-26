@@ -113,21 +113,21 @@ html:not(.mg-select-mode) .mg-bulk-bar {
 }
 
 /* Interactive message highlighting & checkboxes during Select Mode */
-html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"] {
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"][data-mg-selectable="1"] {
   position: relative !important;
   cursor: pointer !important;
   border-radius: 12px !important;
   transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
   user-select: none !important;
 }
-html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"]:hover {
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"][data-mg-selectable="1"]:hover {
   background: color-mix(in srgb, var(--mg-accent) 10%, transparent) !important;
 }
-html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"].mg-msg-selected {
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"][data-mg-selectable="1"].mg-msg-selected {
   background: color-mix(in srgb, var(--mg-accent) 18%, transparent) !important;
   box-shadow: inset 3px 0 0 var(--mg-accent) !important;
 }
-html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"]::before {
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"][data-mg-selectable="1"]::before {
   content: '';
   position: absolute;
   left: 6px;
@@ -143,12 +143,12 @@ html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"]::bef
   box-sizing: border-box;
   transition: all 0.14s ease;
 }
-html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"].mg-msg-selected::before {
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"][data-mg-selectable="1"].mg-msg-selected::before {
   border-color: var(--mg-accent);
   background: var(--mg-accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--mg-accent) 30%, transparent);
 }
-html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"].mg-msg-selected::after {
+html.mg-active.mg-select-mode [role="log"] [aria-roledescription="message"][data-mg-selectable="1"].mg-msg-selected::after {
   content: '✓';
   position: absolute;
   left: 6px;

@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.9.4] - 2026-12-26
+
+### Fixed
+- Excluded non-removable system/status notices (such as `You pinned a message.`, `You unpinned a message.`, theme/nickname/group/call notices, and any row lacking a Messenger message actions toolbar) from Bulk Unsend Select Mode checkboxes, hover highlights, **Select Mine**, and `Shift+Click` range selection.
+
 ## [2.9.3] - 2026-12-26
 
 ### Fixed

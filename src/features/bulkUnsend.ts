@@ -24,14 +24,54 @@ export function isBulkRunning(): boolean {
   return bulkRunning;
 }
 
+const MSG_TOOLBAR_SEL = '[role="toolbar"][aria-label="Message actions"]';
+
+const SYSTEM_NOTICE_RE =
+  /^(?:.+\s+)?(pinned a message|unpinned a message|changed the (?:chat )?theme|changed the emoji|changed the group photo|removed the group photo|named the group|changed the group name|removed the group name|set (?:your |the )?nickname|cleared (?:your |the )?nickname|added .+ to the group|removed .+ from the group|left the group|joined the group|created (?:this|the) group|started a (?:video |audio )?call|missed a (?:video |audio )?call|ended the call|the (?:video chat|audio call) ended|turned (?:on|off) disappearing messages|messages and calls are secured with end-to-end encryption)\b/i;
+
+function hasMessageActionToolbar(el: HTMLElement): boolean {
+  if (el.querySelector(MSG_TOOLBAR_SEL)) return true;
+  const article = el.closest('[role="article"]');
+  if (article && article.querySelector(MSG_TOOLBAR_SEL)) return true;
+  const row = el.closest('[role="row"]');
+  if (
+    row &&
+    row.querySelectorAll('[aria-roledescription="message"]').length === 1 &&
+    row.querySelector(MSG_TOOLBAR_SEL)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isSystemNotice(el: HTMLElement): boolean {
+  const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+  if (!txt) return false;
+  if (SYSTEM_NOTICE_RE.test(txt)) return true;
+  // Also check aria-label for centered system events without a sender colon prefix
+  const lbl = (el.getAttribute('aria-label') || '').trim();
+  if (lbl && SYSTEM_NOTICE_RE.test(lbl)) return true;
+  return false;
+}
+
+function isSelectableMessage(el: HTMLElement, logHasToolbars: boolean): boolean {
+  if (!el.isConnected) return false;
+  const r = el.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) return false;
+  if (isSystemNotice(el)) return false;
+  // Messenger pre-mounts [role="toolbar"][aria-label="Message actions"] on every real message,
+  // but never on system notices (pin/unpin, theme changes, call logs, group updates, E2EE notices).
+  if (logHasToolbars && !hasMessageActionToolbar(el)) return false;
+  return true;
+}
+
 function getLogMessageNodes(): HTMLElement[] {
   const log = document.querySelector('[role="main"] [role="log"]');
   if (!log) return [];
-  return [...log.querySelectorAll<HTMLElement>('[aria-roledescription="message"]')].filter((el) => {
-    if (!el.isConnected) return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  });
+  const logHasToolbars = Boolean(log.querySelector(MSG_TOOLBAR_SEL));
+  return [...log.querySelectorAll<HTMLElement>('[aria-roledescription="message"]')].filter((el) =>
+    isSelectableMessage(el, logHasToolbars),
+  );
 }
 
 function getMessageKey(el: HTMLElement | null): string {
@@ -60,14 +100,26 @@ function isMessageMine(el: Element | null): boolean {
 export function syncBulkSelectionClasses(): void {
   if (!bulkSelectMode) {
     document
-      .querySelectorAll('.mg-msg-selected')
-      .forEach((el) => el.classList.remove('mg-msg-selected'));
+      .querySelectorAll<HTMLElement>('.mg-msg-selected, [data-mg-selectable]')
+      .forEach((el) => {
+        el.classList.remove('mg-msg-selected');
+        delete el.dataset.mgSelectable;
+      });
     return;
   }
-  for (const el of getLogMessageNodes()) {
-    const id = getMessageKey(el);
-    el.classList.toggle('mg-msg-selected', bulkSelectedIds.has(id));
-  }
+  const selectable = new Set(getLogMessageNodes());
+  document
+    .querySelectorAll<HTMLElement>('[role="log"] [aria-roledescription="message"]')
+    .forEach((el) => {
+      if (selectable.has(el)) {
+        el.dataset.mgSelectable = '1';
+        const id = getMessageKey(el);
+        el.classList.toggle('mg-msg-selected', bulkSelectedIds.has(id));
+      } else {
+        delete el.dataset.mgSelectable;
+        el.classList.remove('mg-msg-selected');
+      }
+    });
 }
 
 function countBulkEligibility() {
@@ -847,6 +899,9 @@ export function initBulkUnsendListeners(): void {
         '[role="log"] [aria-roledescription="message"]',
       );
       if (!msgEl) return;
+      const log = msgEl.closest('[role="log"]');
+      const logHasToolbars = Boolean(log?.querySelector(MSG_TOOLBAR_SEL));
+      if (!isSelectableMessage(msgEl, logHasToolbars)) return;
       e.preventDefault();
       e.stopPropagation();
 

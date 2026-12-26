@@ -251,6 +251,7 @@ const observer = new MutationObserver((mutations) => {
       if (el.closest?.('[role="log"]')) {
         tryEnhanceMessageToolbar(el);
         if (state.settings.chatThemeOverride !== 'off') scheduleLogThemeSync();
+        if (isBulkSelectMode()) syncBulkSelectionClasses();
         continue;
       }
 
