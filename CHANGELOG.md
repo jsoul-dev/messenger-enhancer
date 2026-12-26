@@ -2,6 +2,12 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.9.0] - 2026-12-26
+
+### Added
+- Added **Message Hover Quick Actions** directly inside Messenger's message hover toolbar: 1-click **Copy** (preserves line breaks & emoji alt-text), **Edit** (automatically shown only on your own editable text messages within Messenger's edit window), **Pin / Unpin**, **Forward**, and **Unsend / Remove**, dispatched seamlessly without menu flicker.
+- Added **Hide `⋮` More Button** option and per-button toggles (**Copy**, **Edit**, **Pin**, **Forward**, **Unsend**) plus a master switch under **Settings → Layout → Message Hover Actions**.
+
 ## [2.8.6] - 2026-12-24
 
 ### Fixed

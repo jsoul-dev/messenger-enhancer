@@ -22,6 +22,7 @@ import {
   initFormatterListeners,
   toggleFormatPopover,
 } from '@/features/formatter';
+import { refreshMessageToolbars, tryEnhanceMessageToolbar } from '@/features/messageActions';
 import { closeNotePopover, mountChatNoteButton, mountInfoPanelActions } from '@/features/notes';
 import { syncPinsAndRows } from '@/features/pins';
 import { initSidebarScrollTracker, maybePreloadPins, resetPreloadDone } from '@/features/preload';
@@ -74,6 +75,7 @@ function applyAll(): void {
   mountChatNoteButton();
   mountInfoPanelActions();
   mountComposerSnippetButton();
+  refreshMessageToolbars();
   ensureFloatingControls();
   if (isBulkSelectMode()) {
     syncBulkSelectionClasses();
@@ -237,6 +239,7 @@ const observer = new MutationObserver((mutations) => {
       tryEnhanceRowContextMenu(el);
       tryFixNativeComposerPopover(el);
       if (el.closest?.('[role="log"]')) {
+        tryEnhanceMessageToolbar(el);
         if (state.settings.chatThemeOverride !== 'off') scheduleLogThemeSync();
         continue;
       }

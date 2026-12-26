@@ -79,6 +79,13 @@ export function normalizeSettings(raw: unknown): Settings {
   delete out.autoFormatStyle;
   if (!MD_STYLE_IDS.has(out.autoFormatMd)) out.autoFormatMd = '';
   if (!UNICODE_FONT_IDS.has(out.autoFormatFont)) out.autoFormatFont = '';
+  out.msgQuickActions = out.msgQuickActions !== false;
+  out.msgActionCopy = out.msgActionCopy !== false;
+  out.msgActionEdit = out.msgActionEdit !== false;
+  out.msgActionUnsend = out.msgActionUnsend !== false;
+  out.msgActionForward = out.msgActionForward !== false;
+  out.msgActionPin = out.msgActionPin !== false;
+  out.msgHideMoreBtn = out.msgHideMoreBtn !== false;
   return out as Settings;
 }
 

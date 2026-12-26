@@ -1,9 +1,10 @@
+import { refreshMessageToolbars } from '@/features/messageActions';
 import { applyThemeTokens } from '@/features/theme';
 import { hooks } from '@/state/hooks';
 import { saveSettings, state } from '@/state/store';
-import type { ListMode } from '@/typings';
+import type { BooleanSettingKey, ListMode } from '@/typings';
 import { setListMode } from '@/ui/controls';
-import { h } from '@/utils/dom';
+import { h, svgIcon } from '@/utils/dom';
 import { makeToggleRow } from './helpers';
 
 export function renderLayoutTab(drawerBody: HTMLElement, rerender: () => void): void {
@@ -134,6 +135,68 @@ export function renderLayoutTab(drawerBody: HTMLElement, rerender: () => void): 
           hooks.applyAll();
         },
       ),
+    ),
+    h(
+      'div',
+      { class: 'mg-section' },
+      h('p', { class: 'mg-section-title' }, 'Message Hover Actions'),
+      makeToggleRow(
+        'Direct Hover Action Buttons',
+        'Show Copy, Edit (when available), and menu buttons outside on message hover',
+        state.settings.msgQuickActions,
+        (v) => {
+          state.settings.msgQuickActions = v;
+          saveSettings();
+          applyThemeTokens();
+          refreshMessageToolbars();
+          rerender();
+        },
+      ),
+      state.settings.msgQuickActions
+        ? h(
+            'div',
+            { class: 'mg-ma-chips' },
+            (
+              [
+                ['msgActionCopy', 'copy', 'Copy'],
+                ['msgActionEdit', 'edit', 'Edit'],
+                ['msgActionPin', 'pin', 'Pin'],
+                ['msgActionForward', 'forward', 'Forward'],
+                ['msgActionUnsend', 'trash', 'Unsend'],
+              ] as [BooleanSettingKey, string, string][]
+            ).map(([key, icon, label]) =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: `mg-ma-chip${state.settings[key] ? ' mg-ma-chip-on' : ''}`,
+                  onClick: () => {
+                    state.settings[key] = !state.settings[key];
+                    saveSettings();
+                    applyThemeTokens();
+                    refreshMessageToolbars();
+                    rerender();
+                  },
+                },
+                svgIcon(icon, 13),
+                h('span', {}, label),
+              ),
+            ),
+          )
+        : null,
+      state.settings.msgQuickActions
+        ? makeToggleRow(
+            'Hide ⋮ More Button',
+            'Removes the 3-dot menu button when actions are placed outside',
+            state.settings.msgHideMoreBtn,
+            (v) => {
+              state.settings.msgHideMoreBtn = v;
+              saveSettings();
+              applyThemeTokens();
+              refreshMessageToolbars();
+            },
+          )
+        : null,
     ),
     h(
       'div',

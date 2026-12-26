@@ -1,0 +1,102 @@
+/* --- Message Hover Quick Actions --- */
+.mg-msg-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.mg-msg-actions.mg-ma-start {
+  order: -1;
+}
+.mg-msg-actions.mg-ma-end {
+  order: 99;
+}
+
+.mg-ma-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--secondary-icon, var(--mg-text-muted, #98a0b3));
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    transform 0.12s ease;
+}
+.mg-ma-btn:hover {
+  background: var(--mg-surface-hover, rgba(255, 255, 255, 0.1));
+  color: var(--mg-text, var(--primary-text, #eef0f6));
+}
+.mg-ma-btn:active {
+  transform: scale(0.92);
+}
+.mg-ma-btn.mg-ma-danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+.mg-ma-btn.mg-ma-copied {
+  color: #10b981 !important;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+/* Hide native ⋮ More button cleanly while keeping it anchored & clickable for stealth menu actions */
+html.mg-active.mg-hide-msg-more:not(.mg-select-mode) [data-mg-more-wrap='1'] {
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  flex: 0 0 0px !important;
+}
+
+/* Keep hover quick actions out of the way during Bulk Select Mode */
+html.mg-select-mode .mg-msg-actions {
+  display: none !important;
+}
+
+/* Hide Messenger's popup menu briefly while dispatching a direct Edit / Forward / Pin / Unsend click */
+html.mg-msg-menu-stealth [role='menu'] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+/* Settings drawer customization chips for Message Hover Actions */
+.mg-ma-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mg-ma-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
+  background: var(--mg-surface-2, #1d202d);
+  color: var(--mg-text-muted, #98a0b3);
+  font: 500 12px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.14s,
+    border-color 0.14s,
+    color 0.14s;
+}
+.mg-ma-chip:hover {
+  border-color: color-mix(in srgb, var(--mg-accent, #ff4f9a) 45%, transparent);
+  color: var(--mg-text, #eef0f6);
+}
+.mg-ma-chip.mg-ma-chip-on {
+  background: color-mix(in srgb, var(--mg-accent, #ff4f9a) 18%, transparent);
+  border-color: var(--mg-accent, #ff4f9a);
+  color: var(--mg-text, #eef0f6);
+}

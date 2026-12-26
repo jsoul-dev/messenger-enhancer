@@ -224,6 +224,13 @@ export const DEFAULT_SETTINGS: Settings = {
   autoFormatEnabled: false,
   autoFormatMd: 'md_bold',
   autoFormatFont: '',
+  msgQuickActions: true,
+  msgActionCopy: true,
+  msgActionEdit: true,
+  msgActionUnsend: true,
+  msgActionForward: true,
+  msgActionPin: true,
+  msgHideMoreBtn: true,
 };
 
 export const DEFAULT_CLOUD: CloudConfig = {

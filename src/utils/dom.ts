@@ -160,6 +160,14 @@ export function svgIcon(name: string, size = 18): SVGSVGElement {
     case 'check':
       draw('path', { d: 'M20 6L9 17l-5-5' });
       break;
+    case 'copy':
+      draw('rect', { x: 9, y: 9, width: 13, height: 13, rx: 2 });
+      draw('path', { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' });
+      break;
+    case 'forward':
+      draw('polyline', { points: '15 17 20 12 15 7' });
+      draw('path', { d: 'M4 18v-2a4 4 0 0 1 4-4h12' });
+      break;
     default:
       draw('circle', { cx: 12, cy: 12, r: 8 });
   }

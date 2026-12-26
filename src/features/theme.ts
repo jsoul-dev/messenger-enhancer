@@ -44,4 +44,8 @@ export function applyThemeTokens(): void {
   r.classList.toggle('mg-zen', active && !!state.settings.zenMode);
   r.classList.toggle('mg-privacy', active && !!state.settings.privacyBlur);
   r.classList.toggle('mg-font-scaled', active && state.settings.messageFontSize !== 15);
+  r.classList.toggle(
+    'mg-hide-msg-more',
+    active && !!state.settings.msgQuickActions && !!state.settings.msgHideMoreBtn,
+  );
 }

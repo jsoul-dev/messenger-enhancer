@@ -2,7 +2,7 @@
 
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
 
-[![Version](https://img.shields.io/badge/version-2.8.6-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
+[![Version](https://img.shields.io/badge/version-2.9.0-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-install-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
@@ -50,6 +50,7 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
   - **Highlight-to-Format Toolbar**: Format selected text with Messenger's 5 official Markdown formats (`*Bold*`, `_Italic_`, `~Strikethrough~`, `` `Monospace` ``, ```` ```Code Block``` ```` — respecting Messenger's canonical `~*_text_*~` nesting order) or **12 Unicode text fonts** that render across Web, iOS, and Android.
   - **Auto-Format on Send**: Combine up to **1 Markdown format + 1 Unicode font** automatically on `Enter` or Send click while keeping URLs intact.
 - **Bulk Multi-Message Unsend (`Alt+X`)**: Enter Select Mode from the chat header or info panel, click messages (`Shift+Click` for ranges, or **Select Mine**), and run **Unsend Everyone** or **Unsend for You** in batch with confirmation, live progress bar, and instant **Stop**.
+- **Message Hover Quick Actions**: 1-click **Copy** (preserves line breaks & emojis), **Edit** (auto-shown only on your editable messages), **Pin**, **Forward**, and **Unsend / Remove** directly on message hover, with options to hide the `⋮` More button and toggle each button individually under **Settings → Layout**.
 
 ### Local & Cloud Sync
 - **Violentmonkey Native Storage**: Uses `GM_getValue` / `GM_setValue` with live cross-tab sync (`GM_addValueChangeListener`) and automatic Violentmonkey Cloud Sync support.

@@ -55,6 +55,13 @@ export interface Settings {
   autoFormatEnabled: boolean;
   autoFormatMd: string;
   autoFormatFont: string;
+  msgQuickActions: boolean;
+  msgActionCopy: boolean;
+  msgActionEdit: boolean;
+  msgActionUnsend: boolean;
+  msgActionForward: boolean;
+  msgActionPin: boolean;
+  msgHideMoreBtn: boolean;
 }
 
 export interface PinItem {

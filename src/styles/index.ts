@@ -4,6 +4,7 @@ import controlsCss from './controls.css?inline';
 import drawerCss from './drawer.css?inline';
 import formatterCss from './formatter.css?inline';
 import layoutCss from './layout.css?inline';
+import messageActionsCss from './message-actions.css?inline';
 import pinsCss from './pins.css?inline';
 import productivityCss from './productivity.css?inline';
 import themeCss from './theme.css?inline';
@@ -17,6 +18,7 @@ const FULL_CSS = [
   productivityCss,
   formatterCss,
   bulkUnsendCss,
+  messageActionsCss,
 ].join('\n');
 
 export function injectStyles(): void {
