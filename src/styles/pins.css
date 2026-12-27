@@ -23,6 +23,43 @@ html.mg-active [data-mg-pinned="true"] [role="row"] a[role="link"][aria-current=
   align-items: center;
   gap: 5px;
 }
+.mg-pin-hdr-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mg-pin-refresh {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mg-accent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: background-color 0.14s ease, opacity 0.14s ease, transform 0.14s ease;
+}
+.mg-pin-refresh[hidden] {
+  display: none !important;
+}
+.mg-pin-refresh:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--mg-accent) 18%, transparent);
+}
+.mg-pin-refresh:active {
+  transform: scale(0.9);
+}
+.mg-pin-refresh.mg-spinning svg {
+  animation: mg-spin 0.85s linear infinite;
+}
+@keyframes mg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .mg-pin-section-sep {
   order: -1;
   height: 1px;

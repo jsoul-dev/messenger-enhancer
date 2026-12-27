@@ -34,7 +34,12 @@ import {
 } from '@/features/messageActions';
 import { closeNotePopover, mountChatNoteButton, mountInfoPanelActions } from '@/features/notes';
 import { syncPinsAndRows } from '@/features/pins';
-import { initSidebarScrollTracker, maybePreloadPins, resetPreloadDone } from '@/features/preload';
+import {
+  initSidebarScrollTracker,
+  isPreloading,
+  maybePreloadPins,
+  resetPreloadDone,
+} from '@/features/preload';
 import { closeSnippetPopup, mountComposerSnippetButton } from '@/features/snippets';
 import { applyThemeTokens } from '@/features/theme';
 import { hooks } from '@/state/hooks';
@@ -137,6 +142,10 @@ hooks.mountComposerSnippetButton = mountComposerSnippetButton;
 hooks.toggleBulkSelectMode = toggleBulkSelectMode;
 hooks.isBulkSelectMode = isBulkSelectMode;
 hooks.toggleFormatPopover = toggleFormatPopover;
+hooks.preloadPins = (opts) => {
+  void maybePreloadPins(opts);
+};
+hooks.isPreloadingPins = isPreloading;
 
 // Listen for Violentmonkey cross-tab / cloud sync updates
 if (typeof GM_addValueChangeListener === 'function') {

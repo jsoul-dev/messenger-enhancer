@@ -183,6 +183,10 @@ export function svgIcon(name: string, size = 18): SVGSVGElement {
         fill: 'currentColor',
       });
       break;
+    case 'refresh':
+      draw('path', { d: 'M21 12a9 9 0 1 1-2.64-6.36' });
+      draw('polyline', { points: '21 3 21 9 15 9' });
+      break;
     default:
       draw('circle', { cx: 12, cy: 12, r: 8 });
   }

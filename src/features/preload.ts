@@ -148,6 +148,7 @@ export async function maybePreloadPins(
   preloadAbort = false;
   preloadKeepScroll = false;
   preloadDone = true;
+  syncPinsAndRows();
   hooks.refreshDrawer();
 
   const started = Date.now();

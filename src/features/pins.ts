@@ -324,21 +324,57 @@ export function syncPinsAndRows(): void {
   // Manage "PINNED" section header & subtle divider
   const needSection = showPinnedUI && scopedPins.length > 0;
   if (needSection) {
+    const totalCount = scopedPins.length;
+    const loadedCount = loadedPinIds.size;
+    const allLoaded = loadedCount >= totalCount;
+    const countLabel = allLoaded ? String(totalCount) : `${loadedCount}/${totalCount}`;
+    const spinning = hooks.isPreloadingPins();
+    const showRefresh = scope === 'inbox' && (!allLoaded || spinning);
+
     if (!pinHeaderEl || pinHeaderEl.parentElement !== listBox) {
       pinHeaderEl?.remove();
+      const refreshBtn = h(
+        'button',
+        {
+          type: 'button',
+          class: 'mg-pin-refresh',
+          title: 'Load all pinned chats until all are found',
+          'aria-label': 'Reload pinned chats',
+          onClick: (e: MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            hooks.preloadPins({ manual: true, untilAll: true });
+          },
+        },
+        svgIcon('refresh', 12),
+      );
       pinHeaderEl = h(
         'div',
         { class: 'mg-pin-section-hdr' },
         h('span', {}, svgIcon('pinFilled', 11), 'Pinned'),
-        h('span', {}, String(scopedPins.length)),
+        h(
+          'span',
+          { class: 'mg-pin-hdr-right' },
+          refreshBtn,
+          h('span', { class: 'mg-pin-count' }, countLabel),
+        ),
       );
       listBox.append(pinHeaderEl);
-    } else {
-      const countSpan = pinHeaderEl.lastElementChild;
-      if (countSpan && countSpan.textContent !== String(scopedPins.length)) {
-        countSpan.textContent = String(scopedPins.length);
-      }
     }
+
+    const countEl = pinHeaderEl.querySelector<HTMLElement>('.mg-pin-count');
+    if (countEl && countEl.textContent !== countLabel) {
+      countEl.textContent = countLabel;
+    }
+    const refreshEl = pinHeaderEl.querySelector<HTMLButtonElement>('.mg-pin-refresh');
+    if (refreshEl) {
+      refreshEl.hidden = !showRefresh;
+      refreshEl.classList.toggle('mg-spinning', spinning);
+      refreshEl.title = spinning
+        ? 'Stop preloading pinned chats'
+        : 'Load all pinned chats until all are found';
+    }
+
     if (!pinSepEl || pinSepEl.parentElement !== listBox) {
       pinSepEl?.remove();
       pinSepEl = h('div', { class: 'mg-pin-section-sep', 'aria-hidden': 'true' });

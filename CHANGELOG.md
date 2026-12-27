@@ -2,6 +2,12 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.10.2] - 2026-12-27
+
+### Added
+- Displayed loaded-vs-total progress (`loaded/total`, e.g. `5/6`) in the **PINNED** section header while any pinned chat is still a ghost placeholder, reverting cleanly to the plain count (`6`) once all pinned chats are loaded.
+- Added a compact spinning **Refresh** (`↻`) button right beside the counter when pinned chats are still unloaded, triggering preload until all pinned chats are found (or clicking again to pause).
+
 ## [2.10.1] - 2026-12-27
 
 ### Fixed

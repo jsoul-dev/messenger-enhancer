@@ -14,6 +14,8 @@ export interface AppHooks {
   toggleBulkSelectMode: () => void;
   isBulkSelectMode: () => boolean;
   toggleFormatPopover: (mode?: 'composer' | 'selection') => void;
+  preloadPins: (opts?: { manual?: boolean; untilAll?: boolean }) => void;
+  isPreloadingPins: () => boolean;
 }
 
 const noop = () => {};
@@ -32,4 +34,6 @@ export const hooks: AppHooks = {
   toggleBulkSelectMode: noop,
   isBulkSelectMode: () => false,
   toggleFormatPopover: noop,
+  preloadPins: noop,
+  isPreloadingPins: () => false,
 };
