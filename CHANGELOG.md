@@ -2,6 +2,12 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.9.5] - 2026-12-27
+
+### Fixed
+- Restored **Reply** on photo/media messages (where Messenger replaces the toolbar Reply button with Share/Forward and moves Reply inside `⋮`, and ensured hiding `⋮` never wraps sibling buttons) by promoting a direct **Reply** button whenever the toolbar has no native Reply button.
+- Fixed hover quick actions (Pin / Unsend) sticking visible after opening the emoji **React** popup and clicking a blank area to dismiss it (Messenger restores focus to the React button, which previously kept `:focus-within` active; switched visibility to `:hover` + `.mg-ma-btn:focus-visible` only).
+
 ## [2.9.4] - 2026-12-26
 
 ### Fixed

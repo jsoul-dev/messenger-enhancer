@@ -12,13 +12,10 @@
   flex-direction: row-reverse;
 }
 [role='row']:hover .mg-msg-actions,
-[role='row']:focus-within .mg-msg-actions,
 [aria-roledescription='message']:hover .mg-msg-actions,
-[aria-roledescription='message']:focus-within .mg-msg-actions,
 [role='article']:hover .mg-msg-actions,
-[role='article']:focus-within .mg-msg-actions,
 [role='toolbar']:hover .mg-msg-actions,
-[role='toolbar']:focus-within .mg-msg-actions {
+.mg-msg-actions:has(.mg-ma-btn:focus-visible) {
   opacity: 1;
   pointer-events: auto;
 }

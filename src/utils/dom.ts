@@ -168,6 +168,10 @@ export function svgIcon(name: string, size = 18): SVGSVGElement {
       draw('polyline', { points: '15 17 20 12 15 7' });
       draw('path', { d: 'M4 18v-2a4 4 0 0 1 4-4h12' });
       break;
+    case 'reply':
+      draw('polyline', { points: '9 17 4 12 9 7' });
+      draw('path', { d: 'M20 18v-2a4 4 0 0 0-4-4H4' });
+      break;
     default:
       draw('circle', { cx: 12, cy: 12, r: 8 });
   }

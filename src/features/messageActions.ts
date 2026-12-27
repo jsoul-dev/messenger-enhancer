@@ -3,7 +3,7 @@ import { state } from '@/state/store';
 import { h, isVisible, sleep, svgIcon, toast, waitForDom } from '@/utils/dom';
 import { onMessages } from '@/utils/messengerDom';
 
-type NativeMenuAction = 'edit' | 'unsend' | 'forward' | 'pin';
+type NativeMenuAction = 'reply' | 'edit' | 'unsend' | 'forward' | 'pin';
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
 const TOOLBAR_SEL = '[role="toolbar"][aria-label="Message actions"]';
@@ -535,6 +535,8 @@ function matchMenuItem(item: HTMLElement, action: NativeMenuAction): boolean {
   const al = (item.getAttribute('aria-label') || '').trim().toLowerCase();
   const tx = (item.textContent || '').trim().toLowerCase();
   switch (action) {
+    case 'reply':
+      return al === 'reply' || tx === 'reply' || al.startsWith('reply ');
     case 'edit':
       return al === 'edit message' || tx === 'edit' || al.startsWith('edit ');
     case 'unsend':
@@ -624,6 +626,7 @@ async function runNativeMenuAction(
         toast('Edit is no longer available for this message');
       } else {
         const names: Record<NativeMenuAction, string> = {
+          reply: 'Reply',
           edit: 'Edit',
           unsend: 'Unsend / Remove',
           forward: 'Forward',
@@ -662,6 +665,7 @@ function makeActionBtn(
       onClick: (e: MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
+        btn.blur();
         onClick(btn);
       },
     },
@@ -688,6 +692,13 @@ function hasNativeForwardButton(toolbar: HTMLElement, msgEl: HTMLElement | null)
   });
 }
 
+function hasNativeReplyButton(toolbar: HTMLElement): boolean {
+  const btns = [...toolbar.querySelectorAll<HTMLElement>('[role="button"], button')].filter(
+    (b) => !b.closest('[data-mg-msg-actions="1"]'),
+  );
+  return btns.some((b) => /\breply\b/i.test((b.getAttribute('aria-label') || '').trim()));
+}
+
 function enhanceToolbar(toolbar: HTMLElement): void {
   const s = state.settings;
   if (!s.enabled || !s.msgQuickActions || !onMessages()) {
@@ -703,22 +714,17 @@ function enhanceToolbar(toolbar: HTMLElement): void {
     return;
   }
 
-  // Find the direct flex row inside toolbar holding More (⋮) / Reply / React
-  let btnRow: HTMLElement = toolbar;
-  let cur: HTMLElement | null = moreBtn.parentElement;
-  while (cur && cur !== toolbar) {
-    if (cur.querySelectorAll('[role="button"]').length >= 2) {
-      btnRow = cur;
+  // Walk up from moreBtn ONLY while the wrapper exclusively contains moreBtn (never swallow Reply/React/Forward!)
+  let moreWrap: HTMLElement = moreBtn;
+  while (moreWrap.parentElement && moreWrap.parentElement !== toolbar) {
+    const p = moreWrap.parentElement;
+    const btns = p.querySelectorAll('[role="button"], button, a[href]');
+    const svgs = p.querySelectorAll('svg');
+    if (btns.length === 1 && btns[0] === moreBtn && svgs.length <= 1) {
+      moreWrap = p;
+    } else {
       break;
     }
-    cur = cur.parentElement;
-  }
-  let moreWrap: HTMLElement | null = moreBtn;
-  while (moreWrap && moreWrap.parentElement && moreWrap.parentElement !== btnRow) {
-    moreWrap = moreWrap.parentElement;
-  }
-  if (!moreWrap || moreWrap.parentElement !== btnRow) {
-    moreWrap = moreBtn;
   }
 
   const msgEl = findMessageContainerFromToolbar(toolbar);
@@ -727,10 +733,14 @@ function enhanceToolbar(toolbar: HTMLElement): void {
   const msgText = extractMessageText(msgEl);
   const hasText = msgText.length > 0;
   const canEdit = isMessageLikelyEditable(msgEl, moreBtn, isMine, hasText);
+  // On photo/media messages Messenger replaces the toolbar Reply button with Share/Forward and moves Reply into ⋮;
+  // promote Reply outside whenever Messenger's toolbar doesn't already show a native Reply button!
+  const showReply = !tombstone && !hasNativeReplyButton(toolbar);
   const showForward = s.msgActionForward && !tombstone && !hasNativeForwardButton(toolbar, msgEl);
 
   const existing = toolbar.querySelector<HTMLElement>('[data-mg-msg-actions="1"]');
   const sig = [
+    showReply ? 'r' : '',
     s.msgActionCopy && hasText ? 'c' : '',
     s.msgActionEdit && canEdit ? 'e' : '',
     s.msgActionPin && !tombstone ? 'p' : '',
@@ -747,7 +757,8 @@ function enhanceToolbar(toolbar: HTMLElement): void {
 
   if (existing && existing.dataset.mgMaSig === sig && existing.parentElement === moreWrap.parentElement) {
     const hasPromoted = Boolean(
-      (s.msgActionEdit && canEdit) ||
+      showReply ||
+        (s.msgActionEdit && canEdit) ||
         (s.msgActionPin && !tombstone) ||
         showForward ||
         s.msgActionUnsend,
@@ -759,6 +770,15 @@ function enhanceToolbar(toolbar: HTMLElement): void {
 
   const btns: HTMLButtonElement[] = [];
   let promotedNativeCount = 0;
+
+  if (showReply) {
+    promotedNativeCount++;
+    btns.push(
+      makeActionBtn('reply', 'Reply to message', '', (btn) => {
+        void runNativeMenuAction('reply', moreBtn, msgEl, btn);
+      }),
+    );
+  }
 
   if (s.msgActionCopy && hasText) {
     btns.push(
