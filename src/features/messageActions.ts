@@ -1,4 +1,9 @@
 import { unsafeWindow } from '$';
+import {
+  detectMessageGif,
+  findFavoriteGifByUrl,
+  toggleFavoriteGif,
+} from '@/features/favoriteGifs';
 import { state } from '@/state/store';
 import { h, isVisible, sleep, svgIcon, toast, waitForDom } from '@/utils/dom';
 import { onMessages } from '@/utils/messengerDom';
@@ -737,10 +742,13 @@ function enhanceToolbar(toolbar: HTMLElement): void {
   // promote Reply outside whenever Messenger's toolbar doesn't already show a native Reply button!
   const showReply = !tombstone && !hasNativeReplyButton(toolbar);
   const showForward = s.msgActionForward && !tombstone && !hasNativeForwardButton(toolbar, msgEl);
+  const detectedGif = !tombstone ? detectMessageGif(msgEl) : null;
+  const isGifStarred = Boolean(detectedGif && findFavoriteGifByUrl(detectedGif.url));
 
   const existing = toolbar.querySelector<HTMLElement>('[data-mg-msg-actions="1"]');
   const sig = [
     showReply ? 'r' : '',
+    detectedGif ? (isGifStarred ? 'G' : 'g') : '',
     s.msgActionCopy && hasText ? 'c' : '',
     s.msgActionEdit && canEdit ? 'e' : '',
     s.msgActionPin && !tombstone ? 'p' : '',
@@ -777,6 +785,19 @@ function enhanceToolbar(toolbar: HTMLElement): void {
       makeActionBtn('reply', 'Reply to message', '', (btn) => {
         void runNativeMenuAction('reply', moreBtn, msgEl, btn);
       }),
+    );
+  }
+
+  if (detectedGif) {
+    btns.push(
+      makeActionBtn(
+        isGifStarred ? 'starFilled' : 'star',
+        isGifStarred ? 'Remove GIF from Favorites' : 'Save GIF to Favorites',
+        isGifStarred ? 'mg-ma-starred' : '',
+        () => {
+          toggleFavoriteGif(detectedGif, () => enhanceToolbar(toolbar));
+        },
+      ),
     );
   }
 

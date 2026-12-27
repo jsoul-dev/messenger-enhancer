@@ -42,7 +42,7 @@ export default defineConfig({
         match: ['https://www.facebook.com/*'],
         'run-at': 'document-idle',
         noframes: true,
-        connect: ['api.github.com'],
+        connect: ['api.github.com', 'giphy.com', 'tenor.com', 'fbcdn.net', 'fbsbx.com', '*'],
         grant: [
           'GM_getValue',
           'GM_setValue',

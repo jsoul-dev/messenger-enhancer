@@ -15,6 +15,11 @@ import {
   tryFixNativeComposerPopover,
 } from '@/features/composerPopover';
 import { initContextMenuTracking, tryEnhanceRowContextMenu } from '@/features/contextMenu';
+import {
+  initFavoriteGifs,
+  refreshActiveGifDialog,
+  tryEnhanceGifDialog,
+} from '@/features/favoriteGifs';
 import { renderFolderBar, renderFolderView } from '@/features/folders';
 import {
   closeFormatBar,
@@ -35,6 +40,7 @@ import { applyThemeTokens } from '@/features/theme';
 import { hooks } from '@/state/hooks';
 import {
   normalizeAliases,
+  normalizeFavoriteGifs,
   normalizeFolders,
   normalizeNotes,
   normalizePins,
@@ -171,6 +177,12 @@ if (typeof GM_addValueChangeListener === 'function') {
     state.snippets = normalizeSnippets(val);
     refreshDrawer();
   });
+  GM_addValueChangeListener(STORAGE_KEYS.favoriteGifs, (_k, _old, val, remote) => {
+    if (!remote) return;
+    state.favoriteGifs = normalizeFavoriteGifs(val);
+    refreshActiveGifDialog();
+    refreshMessageToolbars();
+  });
 }
 
 // Initialize listeners & bootstrap
@@ -179,6 +191,7 @@ initComposerPopoverFix();
 initFormatterListeners();
 initBulkUnsendListeners();
 initContextMenuTracking();
+initFavoriteGifs();
 initShortcutsAndMenu();
 
 injectStyles();
@@ -270,6 +283,7 @@ const observer = new MutationObserver((mutations) => {
       const el = node as Element;
       tryEnhanceRowContextMenu(el);
       tryFixNativeComposerPopover(el);
+      tryEnhanceGifDialog(el);
       if (el.closest?.('[role="log"]')) {
         tryEnhanceMessageToolbar(el);
         if (state.settings.chatThemeOverride !== 'off') scheduleLogThemeSync();

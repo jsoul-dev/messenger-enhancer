@@ -172,6 +172,17 @@ export function svgIcon(name: string, size = 18): SVGSVGElement {
       draw('polyline', { points: '9 17 4 12 9 7' });
       draw('path', { d: 'M20 18v-2a4 4 0 0 0-4-4H4' });
       break;
+    case 'star':
+      draw('polygon', {
+        points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2',
+      });
+      break;
+    case 'starFilled':
+      draw('polygon', {
+        points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2',
+        fill: 'currentColor',
+      });
+      break;
     default:
       draw('circle', { cx: 12, cy: 12, r: 8 });
   }

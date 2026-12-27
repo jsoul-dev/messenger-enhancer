@@ -2,6 +2,7 @@ import { GM_addStyle } from '$';
 import bulkUnsendCss from './bulk-unsend.css?inline';
 import controlsCss from './controls.css?inline';
 import drawerCss from './drawer.css?inline';
+import favoriteGifsCss from './favorite-gifs.css?inline';
 import formatterCss from './formatter.css?inline';
 import layoutCss from './layout.css?inline';
 import messageActionsCss from './message-actions.css?inline';
@@ -19,6 +20,7 @@ const FULL_CSS = [
   formatterCss,
   bulkUnsendCss,
   messageActionsCss,
+  favoriteGifsCss,
 ].join('\n');
 
 export function injectStyles(): void {

@@ -62,6 +62,7 @@ export interface Settings {
   msgActionForward: boolean;
   msgActionPin: boolean;
   msgHideMoreBtn: boolean;
+  favGifAutoSend: boolean;
 }
 
 export interface PinItem {
@@ -116,6 +117,15 @@ export interface SnippetItem {
   text: string;
 }
 
+export interface FavoriteGif {
+  id: string;
+  url: string;
+  previewUrl: string;
+  label: string;
+  hasBlob?: boolean;
+  addedAt: number;
+}
+
 export interface ExportBundle {
   version: string;
   updatedAt: string;
@@ -125,6 +135,7 @@ export interface ExportBundle {
   notes: Record<string, ChatNote>;
   aliases: Record<string, ChatAlias>;
   snippets: SnippetItem[];
+  favoriteGifs?: FavoriteGif[];
 }
 
 export interface RowInfo {

@@ -1,0 +1,283 @@
+/* --- Embedded Favorite GIFs inside Messenger's Native GIF Popup --- */
+[data-mg-gif-host='1'] {
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-gif-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  border-bottom: 1px solid var(--mg-border, rgba(255, 255, 255, 0.08));
+  background: var(--mg-surface, var(--popover-background, #1c1f2e));
+  flex: 0 0 auto;
+  z-index: 3;
+}
+
+.mg-gif-tab {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
+  background: var(--mg-surface-2, rgba(255, 255, 255, 0.05));
+  color: var(--mg-text-muted, #98a0b3);
+  font: 600 12px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+.mg-gif-tab:hover {
+  color: var(--mg-text, #eef0f6);
+  border-color: color-mix(in srgb, var(--mg-accent, #ff4f9a) 45%, transparent);
+}
+.mg-gif-tab.mg-gif-tab-on {
+  background: color-mix(in srgb, var(--mg-accent, #ff4f9a) 18%, transparent);
+  border-color: var(--mg-accent, #ff4f9a);
+  color: var(--mg-text, #eef0f6);
+}
+.mg-gif-tab.mg-gif-tab-on svg {
+  color: #fbbf24;
+}
+
+/* Hide Messenger's native GIF search/grid cleanly when Favorites tab is active */
+[data-mg-gif-host='1'].mg-gif-fav-mode > :not([data-mg-gif-tabs='1']):not([data-mg-gif-fav-panel='1']) {
+  display: none !important;
+}
+
+.mg-gif-fav-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 280px;
+  height: 340px;
+  max-height: 56vh;
+  box-sizing: border-box;
+  background: var(--mg-surface, var(--popover-background, #1c1f2e));
+  color: var(--mg-text, #eef0f6);
+}
+
+.mg-gif-search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  flex: 0 0 auto;
+}
+
+.mg-gif-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
+  background: var(--mg-surface-2, rgba(255, 255, 255, 0.06));
+  color: var(--mg-text, #eef0f6);
+  font: 400 12.5px/1 system-ui, -apple-system, sans-serif;
+  outline: none;
+  box-sizing: border-box;
+}
+.mg-gif-input:focus {
+  border-color: var(--mg-accent, #ff4f9a);
+}
+
+.mg-gif-add-btn {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
+  background: var(--mg-surface-2, rgba(255, 255, 255, 0.06));
+  color: var(--mg-text, #eef0f6);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+}
+.mg-gif-add-btn:hover {
+  background: var(--mg-accent, #ff4f9a);
+  border-color: var(--mg-accent, #ff4f9a);
+  color: #fff;
+}
+
+.mg-gif-grid-wrap {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 4px 10px 10px;
+  min-height: 0;
+}
+
+.mg-gif-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mg-gif-tile {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--mg-surface-2, rgba(255, 255, 255, 0.05));
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.mg-gif-tile:hover {
+  border-color: var(--mg-accent, #ff4f9a);
+}
+.mg-gif-tile:active {
+  transform: scale(0.97);
+}
+.mg-gif-tile.mg-gif-sending {
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.mg-gif-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mg-gif-tile-actions {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  z-index: 2;
+}
+.mg-gif-tile:hover .mg-gif-tile-actions {
+  opacity: 1;
+}
+
+.mg-gif-tile-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(12, 13, 18, 0.78);
+  color: #eef0f6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background-color 0.14s, color 0.14s;
+}
+.mg-gif-tile-btn:hover {
+  background: var(--mg-accent, #ff4f9a);
+  color: #fff;
+}
+.mg-gif-tile-btn.mg-gif-tile-rm:hover {
+  background: #ef4444;
+  color: #fff;
+}
+
+.mg-gif-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 13, 18, 0.65);
+  color: #fff;
+  font: 600 12px/1 system-ui, sans-serif;
+  z-index: 3;
+}
+
+.mg-gif-empty {
+  height: 100%;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 18px;
+  color: var(--mg-text-muted, #98a0b3);
+  box-sizing: border-box;
+}
+.mg-gif-empty strong {
+  color: var(--mg-text, #eef0f6);
+  font: 600 13.5px/1.3 system-ui, sans-serif;
+}
+.mg-gif-empty small {
+  font: 400 12px/1.4 system-ui, sans-serif;
+  max-width: 240px;
+}
+
+.mg-gif-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 8px;
+  border-top: 1px solid var(--mg-border, rgba(255, 255, 255, 0.08));
+  color: var(--mg-text-muted, #98a0b3);
+  font: 500 11.5px/1 system-ui, sans-serif;
+  flex: 0 0 auto;
+}
+.mg-gif-foot-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.mg-gif-foot-chk input {
+  accent-color: var(--mg-accent, #ff4f9a);
+  margin: 0;
+}
+
+/* Star overlay badge on native GIF search tiles */
+.mg-gif-star-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(12, 13, 18, 0.72);
+  color: #eef0f6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  z-index: 4;
+  backdrop-filter: blur(4px);
+  transition: opacity 0.14s ease, background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+*:hover > .mg-gif-star-badge,
+.mg-gif-star-badge.mg-gif-starred,
+.mg-gif-star-badge:focus-visible {
+  opacity: 1;
+}
+.mg-gif-star-badge:hover {
+  background: rgba(12, 13, 18, 0.92);
+  color: #fbbf24;
+  transform: scale(1.08);
+}
+.mg-gif-star-badge.mg-gif-starred {
+  color: #fbbf24;
+  background: rgba(12, 13, 18, 0.82);
+}
+
+/* Gold tint for favorited star inside message hover quick actions */
+.mg-ma-btn.mg-ma-starred,
+.mg-ma-btn.mg-ma-starred:hover {
+  color: #fbbf24;
+}

@@ -16,6 +16,7 @@ import type {
   ChatNote,
   CloudConfig,
   ExportBundle,
+  FavoriteGif,
   FolderChat,
   PinItem,
   Settings,
@@ -86,6 +87,7 @@ export function normalizeSettings(raw: unknown): Settings {
   out.msgActionForward = out.msgActionForward !== false;
   out.msgActionPin = out.msgActionPin !== false;
   out.msgHideMoreBtn = out.msgHideMoreBtn !== false;
+  out.favGifAutoSend = out.favGifAutoSend !== false;
   return out as Settings;
 }
 
@@ -230,6 +232,32 @@ export function normalizeSnippets(raw: unknown): SnippetItem[] {
   return out;
 }
 
+export function normalizeFavoriteGifs(raw: unknown): FavoriteGif[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: FavoriteGif[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const g = item as Record<string, unknown>;
+    const url = typeof g.url === 'string' ? g.url.trim() : '';
+    if (!url || !/^https?:\/\//i.test(url)) continue;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    out.push({
+      id: String(g.id || 'gif_' + Math.random().toString(36).slice(2, 9)),
+      url,
+      previewUrl:
+        typeof g.previewUrl === 'string' && /^https?:\/\//i.test(g.previewUrl)
+          ? g.previewUrl.trim()
+          : url,
+      label: typeof g.label === 'string' ? g.label.trim().slice(0, 80) : '',
+      hasBlob: Boolean(g.hasBlob),
+      addedAt: Number(g.addedAt) || Date.now(),
+    });
+  }
+  return out;
+}
+
 export const state = {
   settings: normalizeSettings(store.get(STORAGE_KEYS.settings, {})),
   pins: normalizePins(store.get(STORAGE_KEYS.pins, [])),
@@ -238,6 +266,7 @@ export const state = {
   notes: normalizeNotes(store.get(STORAGE_KEYS.notes, {})),
   aliases: normalizeAliases(store.get(STORAGE_KEYS.aliases, {})),
   snippets: normalizeSnippets(store.get(STORAGE_KEYS.snippets, null)),
+  favoriteGifs: normalizeFavoriteGifs(store.get(STORAGE_KEYS.favoriteGifs, [])),
   activeFolderId: '',
 };
 
@@ -271,6 +300,11 @@ export function saveSnippets(triggerCloud = true): void {
   if (triggerCloud) hooks.scheduleCloudPush();
 }
 
+export function saveFavoriteGifs(triggerCloud = true): void {
+  store.set(STORAGE_KEYS.favoriteGifs, state.favoriteGifs);
+  if (triggerCloud) hooks.scheduleCloudPush();
+}
+
 export function saveCloud(): void {
   store.set(STORAGE_KEYS.cloud, state.cloud);
 }
@@ -285,6 +319,7 @@ export function exportBundle(): ExportBundle {
     notes: state.notes,
     aliases: state.aliases,
     snippets: state.snippets,
+    favoriteGifs: state.favoriteGifs,
   };
 }
 
@@ -297,10 +332,12 @@ export function importBundle(parsed: unknown, triggerCloud = false): void {
   if (p.notes && typeof p.notes === 'object') state.notes = normalizeNotes(p.notes);
   if (p.aliases && typeof p.aliases === 'object') state.aliases = normalizeAliases(p.aliases);
   if (Array.isArray(p.snippets)) state.snippets = normalizeSnippets(p.snippets);
+  if (Array.isArray(p.favoriteGifs)) state.favoriteGifs = normalizeFavoriteGifs(p.favoriteGifs);
   saveSettings(triggerCloud);
   savePins(triggerCloud);
   saveFolders(triggerCloud);
   saveNotes(triggerCloud);
   saveAliases(triggerCloud);
   saveSnippets(triggerCloud);
+  saveFavoriteGifs(triggerCloud);
 }

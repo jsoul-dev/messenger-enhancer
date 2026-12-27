@@ -18,6 +18,7 @@ export const STORAGE_KEYS = {
   notes: 'mg_notes_v2',
   aliases: 'mg_aliases_v2',
   snippets: 'mg_snippets_v2',
+  favoriteGifs: 'mg_fav_gifs_v2',
 } as const;
 
 export const FOLDER_COLORS = [
@@ -231,6 +232,7 @@ export const DEFAULT_SETTINGS: Settings = {
   msgActionForward: true,
   msgActionPin: true,
   msgHideMoreBtn: true,
+  favGifAutoSend: true,
 };
 
 export const DEFAULT_CLOUD: CloudConfig = {

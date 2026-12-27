@@ -2,6 +2,13 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.10.0] - 2026-12-27
+
+### Added
+- Added **Favorite GIFs** embedded directly inside Messenger's native GIF popup with **GIFs** and **★ Favorites** tabs, search filter, paste-URL quick add, move-to-top button, confirmation before removal, and a **Send immediately** toggle.
+- Added **★** favorite overlay badges on GIF tiles inside Messenger's native GIF picker and a **★** hover action button on GIF messages in chat.
+- Added automatic GIPHY/Tenor canonical URL extraction plus local **IndexedDB** binary blob caching so even expiring `fbcdn.net` / E2EE GIFs stay playable and sendable instantaneously, with full JSON backup & GitHub Gist sync support.
+
 ## [2.9.6] - 2026-12-27
 
 ### Fixed
