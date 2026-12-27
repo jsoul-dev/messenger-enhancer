@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.10.3] - 2026-12-27
+
+### Fixed
+- Clicking the spinning **Refresh** (`↻`) button in the **PINNED** header (or **Stop** in Settings → Pins) to stop an active preload now always scrolls the chat list smoothly back to the top, including when stopping an auto-preload.
+
 ## [2.10.2] - 2026-12-27
 
 ### Added

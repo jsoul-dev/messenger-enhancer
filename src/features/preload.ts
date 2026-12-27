@@ -17,6 +17,7 @@ let preloadDone = false;
 let preloading = false;
 let preloadAbort = false;
 let preloadKeepScroll = false;
+let preloadScrollTopOnStop = false;
 
 export function isPreloading(): boolean {
   return preloading;
@@ -116,6 +117,7 @@ export async function maybePreloadPins(
   if (preloading) {
     if (manual) {
       preloadAbort = true;
+      preloadScrollTopOnStop = true;
       toast('Stopping preload…');
     }
     return;
@@ -147,6 +149,7 @@ export async function maybePreloadPins(
   preloading = true;
   preloadAbort = false;
   preloadKeepScroll = false;
+  preloadScrollTopOnStop = false;
   preloadDone = true;
   syncPinsAndRows();
   hooks.refreshDrawer();
@@ -181,13 +184,18 @@ export async function maybePreloadPins(
       }
     }
   } finally {
-    if (sc.isConnected && !preloadKeepScroll && (manual || lastSidebarScrollInput <= started)) {
-      sc.scrollTop = startTop;
+    if (sc.isConnected) {
+      if (preloadScrollTopOnStop) {
+        sc.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (!preloadKeepScroll && (manual || lastSidebarScrollInput <= started)) {
+        sc.scrollTop = startTop;
+      }
     }
     const wasAborted = preloadAbort || (!manual && lastSidebarScrollInput > started);
     preloading = false;
     preloadAbort = false;
     preloadKeepScroll = false;
+    preloadScrollTopOnStop = false;
     syncPinsAndRows();
     hooks.refreshDrawer();
 
