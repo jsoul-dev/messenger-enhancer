@@ -1,50 +1,49 @@
 /* --- Embedded Favorite GIFs inside Messenger's Native GIF Popup --- */
-[data-mg-gif-host='1'] {
-  display: flex;
-  flex-direction: column;
+.mg-gif-tabs {
+  padding: 10px 10px 4px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 100%;
 }
 
-.mg-gif-tabs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px 6px;
-  border-bottom: 1px solid var(--mg-border, rgba(255, 255, 255, 0.08));
-  background: var(--mg-surface, var(--popover-background, #1c1f2e));
-  flex: 0 0 auto;
-  z-index: 3;
+.mg-gif-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  box-sizing: border-box;
 }
 
 .mg-gif-tab {
-  flex: 1 1 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--mg-border, rgba(255, 255, 255, 0.1));
-  background: var(--mg-surface-2, rgba(255, 255, 255, 0.05));
-  color: var(--mg-text-muted, #98a0b3);
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--mg-text-muted, var(--secondary-text, #98a0b3));
   font: 600 12px/1 system-ui, -apple-system, sans-serif;
   cursor: pointer;
   transition:
     background-color 0.14s ease,
-    border-color 0.14s ease,
-    color 0.14s ease;
+    color 0.14s ease,
+    box-shadow 0.14s ease;
 }
 .mg-gif-tab:hover {
-  color: var(--mg-text, #eef0f6);
-  border-color: color-mix(in srgb, var(--mg-accent, #ff4f9a) 45%, transparent);
+  color: var(--mg-text, var(--primary-text, #eef0f6));
 }
 .mg-gif-tab.mg-gif-tab-on {
-  background: color-mix(in srgb, var(--mg-accent, #ff4f9a) 18%, transparent);
-  border-color: var(--mg-accent, #ff4f9a);
-  color: var(--mg-text, #eef0f6);
+  background: var(--mg-surface-2, rgba(255, 255, 255, 0.12));
+  color: var(--mg-text, var(--primary-text, #eef0f6));
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
 }
 .mg-gif-tab.mg-gif-tab-on svg {
-  color: #fbbf24;
+  color: var(--mg-accent, #fbbf24);
 }
 
 /* Hide Messenger's native GIF search/grid cleanly when Favorites tab is active */
@@ -56,12 +55,11 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-width: 280px;
-  height: 340px;
-  max-height: 56vh;
+  height: 310px;
+  max-height: 52vh;
   box-sizing: border-box;
-  background: var(--mg-surface, var(--popover-background, #1c1f2e));
-  color: var(--mg-text, #eef0f6);
+  background: transparent;
+  color: var(--mg-text, var(--primary-text, #eef0f6));
 }
 
 .mg-gif-search-row {

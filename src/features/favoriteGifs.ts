@@ -17,8 +17,9 @@ let activeGifDialog: HTMLElement | null = null;
 let favTabActive = false;
 let favFilterQuery = '';
 let sendingGifId = '';
+let gifRenderGuard = false;
+let badgeScanTimer = 0;
 const objectUrlCache = new Map<string, string>();
-const observedDialogs = new WeakSet<HTMLElement>();
 
 const GIPHY_ID_RE =
   /(?:media\d*\.giphy\.com|i\.giphy\.com)\/media\/(?:v1\.[^/]+\/)?([A-Za-z0-9_-]{6,})/i;
@@ -654,7 +655,7 @@ function buildFavoritesPanel(dlg: HTMLElement): HTMLElement {
 
   const panel = h(
     'div',
-    { class: 'mg-gif-fav-panel', dataset: { mgGifFavPanel: '1' } },
+    { class: 'mg-gif-fav-panel', dataset: { mgGifFavPanel: '1', mgGifUi: '1' } },
     h('div', { class: 'mg-gif-search-row' }, input, addBtn),
     gridWrap,
     h(
@@ -783,50 +784,101 @@ function renderGridItems(gridWrap: HTMLElement, items: FavoriteGif[], dlg: HTMLE
 
 // Overlay a ★ Favorite button onto every native GIF tile inside Messenger's Search tab
 function injectStarBadgesOnNativeGifs(dlg: HTMLElement): void {
-  const mediaEls = dlg.querySelectorAll<HTMLElement>('img[src], video');
-  for (const media of mediaEls) {
-    if (media.closest('[data-mg-gif-fav-panel="1"], [data-mg-gif-tabs="1"]')) continue;
-    const r = media.getBoundingClientRect();
-    // Skip tiny icons / GIPHY logo badges
-    if (r.width < 48 || r.height < 40) continue;
+  if (!dlg.isConnected || favTabActive) return;
+  gifRenderGuard = true;
+  try {
+    const mediaEls = dlg.querySelectorAll<HTMLElement>('img[src], video');
+    for (const media of mediaEls) {
+      if (media.closest('[data-mg-gif-ui="1"]')) continue;
+      const r = media.getBoundingClientRect();
+      // Skip tiny icons / GIPHY logo badges
+      if (r.width < 48 || r.height < 40) continue;
 
-    const tile =
-      media.closest<HTMLElement>('[role="button"], [role="option"], [role="gridcell"]') ||
-      media.parentElement;
-    if (!tile || tile === dlg) continue;
+      const tile =
+        media.closest<HTMLElement>('[role="button"], [role="option"], [role="gridcell"]') ||
+        media.parentElement;
+      if (!tile || tile === dlg || tile.dataset.mgGifHost === '1') continue;
 
-    const detected = extractGifFromElement(tile);
-    if (!detected) continue;
+      const detected = extractGifFromElement(tile);
+      if (!detected) continue;
 
-    const alreadyFav = Boolean(findFavoriteGifByUrl(detected.url));
-    let badge = tile.querySelector<HTMLButtonElement>(':scope > .mg-gif-star-badge');
-    if (!badge) {
-      if (getComputedStyle(tile).position === 'static') {
-        tile.style.position = 'relative';
+      const alreadyFav = Boolean(findFavoriteGifByUrl(detected.url));
+      const favKey = alreadyFav ? '1' : '0';
+      let badge = tile.querySelector<HTMLButtonElement>(':scope > .mg-gif-star-badge');
+      if (!badge) {
+        if (getComputedStyle(tile).position === 'static') {
+          tile.style.position = 'relative';
+        }
+        badge = h('button', {
+          type: 'button',
+          class: 'mg-gif-star-badge',
+          dataset: { mgGifUi: '1' },
+          onClick: (e: MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const cur = extractGifFromElement(tile) || detected;
+            toggleFavoriteGif(cur);
+          },
+          onPointerdown: (e: PointerEvent) => {
+            e.stopPropagation();
+          },
+          onMousedown: (e: MouseEvent) => {
+            e.stopPropagation();
+          },
+        });
+        tile.append(badge);
       }
-      badge = h('button', {
-        type: 'button',
-        class: 'mg-gif-star-badge',
-        onClick: (e: MouseEvent) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const cur = extractGifFromElement(tile) || detected;
-          toggleFavoriteGif(cur);
-        },
-        onPointerdown: (e: PointerEvent) => {
-          e.stopPropagation();
-        },
-        onMousedown: (e: MouseEvent) => {
-          e.stopPropagation();
-        },
-      });
-      tile.append(badge);
-    }
 
-    badge.classList.toggle('mg-gif-starred', alreadyFav);
-    badge.title = alreadyFav ? 'Remove from Favorite GIFs' : 'Save to Favorite GIFs';
-    badge.replaceChildren(svgIcon(alreadyFav ? 'starFilled' : 'star', 13));
+      // Only mutate DOM when star state actually changed (prevents observer thrashing!)
+      if (badge.dataset.mgStarred !== favKey) {
+        badge.dataset.mgStarred = favKey;
+        badge.classList.toggle('mg-gif-starred', alreadyFav);
+        badge.title = alreadyFav ? 'Remove from Favorite GIFs' : 'Save to Favorite GIFs';
+        badge.replaceChildren(svgIcon(alreadyFav ? 'starFilled' : 'star', 13));
+      }
+    }
+  } finally {
+    gifRenderGuard = false;
   }
+}
+
+function scheduleStarBadgeScan(dlg: HTMLElement): void {
+  window.clearTimeout(badgeScanTimer);
+  badgeScanTimer = window.setTimeout(() => {
+    if (dlg.isConnected && !favTabActive) injectStarBadgesOnNativeGifs(dlg);
+  }, 180);
+}
+
+function findGifCardHost(dlg: HTMLElement): { host: HTMLElement; anchor: Element | null } {
+  const searchInp = dlg.querySelector<HTMLInputElement>('input[type="search"], input[type="text"]');
+  if (searchInp) {
+    // Walk up from the search input to the immediate search-bar row inside the inner rounded card
+    let row: HTMLElement = searchInp;
+    while (row.parentElement && row.parentElement !== dlg) {
+      const parent = row.parentElement;
+      const pr = parent.getBoundingClientRect();
+      const rr = row.getBoundingClientRect();
+      // Once parent is much taller than the search row (it contains both search bar + GIF results list),
+      // `parent` is the inner rounded card and `row` is the search header row!
+      if (pr.height >= rr.height + 120 && parent.children.length >= 2) {
+        return { host: parent, anchor: row };
+      }
+      row = parent;
+    }
+  }
+  // Fallback: descend through single-child wrappers to reach the inner rounded card
+  let host: HTMLElement = dlg;
+  for (let i = 0; i < 4; i++) {
+    if (host.children.length === 1 && host.firstElementChild instanceof HTMLElement) {
+      const child = host.firstElementChild;
+      if (child.getBoundingClientRect().width >= 220) {
+        host = child;
+        continue;
+      }
+    }
+    break;
+  }
+  return { host, anchor: host.firstElementChild };
 }
 
 function isMessengerGifDialog(el: HTMLElement): boolean {
@@ -853,83 +905,79 @@ function isMessengerGifDialog(el: HTMLElement): boolean {
 function renderGifDialogChrome(dlg: HTMLElement): void {
   if (!dlg.isConnected || !state.settings.enabled || !onMessages()) return;
   activeGifDialog = dlg;
+  gifRenderGuard = true;
+  try {
+    let host = dlg.querySelector<HTMLElement>('[data-mg-gif-host="1"]');
+    let anchor: Element | null = null;
+    if (!host) {
+      const found = findGifCardHost(dlg);
+      host = found.host;
+      anchor = found.anchor;
+      host.dataset.mgGifHost = '1';
+    }
+    dlg.dataset.mgGifReady = '1';
 
-  // Find the main inner content column of the dialog so our tab bar sits cleanly at the top
-  let host: HTMLElement = dlg;
-  if (dlg.children.length === 1 && dlg.firstElementChild instanceof HTMLElement) {
-    const child = dlg.firstElementChild;
-    const cr = child.getBoundingClientRect();
-    if (cr.width >= 240 && cr.height >= 200) host = child;
+    let tabBar = host.querySelector<HTMLElement>(':scope > [data-mg-gif-tabs="1"]');
+    if (!tabBar) {
+      tabBar = h('div', { class: 'mg-gif-tabs', dataset: { mgGifTabs: '1', mgGifUi: '1' } });
+      if (anchor && anchor.parentElement === host) host.insertBefore(tabBar, anchor);
+      else host.insertBefore(tabBar, host.firstChild);
+    }
+
+    const seg = h(
+      'div',
+      { class: 'mg-gif-seg' },
+      h(
+        'button',
+        {
+          type: 'button',
+          class: `mg-gif-tab${!favTabActive ? ' mg-gif-tab-on' : ''}`,
+          onClick: (e: MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!favTabActive) return;
+            favTabActive = false;
+            renderGifDialogChrome(dlg);
+          },
+        },
+        svgIcon('search', 13),
+        h('span', {}, 'GIFs'),
+      ),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: `mg-gif-tab${favTabActive ? ' mg-gif-tab-on' : ''}`,
+          onClick: (e: MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (favTabActive) return;
+            favTabActive = true;
+            renderGifDialogChrome(dlg);
+          },
+        },
+        svgIcon(favTabActive ? 'starFilled' : 'star', 13),
+        h('span', {}, state.favoriteGifs.length ? `Favorites (${state.favoriteGifs.length})` : 'Favorites'),
+      ),
+    );
+
+    tabBar.replaceChildren(seg);
+    host.classList.toggle('mg-gif-fav-mode', favTabActive);
+
+    const oldPanel = host.querySelector<HTMLElement>(':scope > [data-mg-gif-fav-panel="1"]');
+    if (favTabActive) {
+      const newPanel = buildFavoritesPanel(dlg);
+      if (oldPanel) oldPanel.replaceWith(newPanel);
+      else tabBar.insertAdjacentElement('afterend', newPanel);
+    } else {
+      oldPanel?.remove();
+    }
+  } finally {
+    gifRenderGuard = false;
   }
-  host.dataset.mgGifHost = '1';
 
-  let tabBar = host.querySelector<HTMLElement>(':scope > [data-mg-gif-tabs="1"]');
-  if (!tabBar) {
-    tabBar = h('div', { class: 'mg-gif-tabs', dataset: { mgGifTabs: '1' } });
-    host.insertBefore(tabBar, host.firstChild);
-  }
-
-  const searchBtn = h(
-    'button',
-    {
-      type: 'button',
-      class: `mg-gif-tab${!favTabActive ? ' mg-gif-tab-on' : ''}`,
-      onClick: (e: MouseEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        favTabActive = false;
-        renderGifDialogChrome(dlg);
-      },
-    },
-    svgIcon('search', 13),
-    h('span', {}, 'GIFs'),
-  );
-
-  const favBtn = h(
-    'button',
-    {
-      type: 'button',
-      class: `mg-gif-tab${favTabActive ? ' mg-gif-tab-on' : ''}`,
-      onClick: (e: MouseEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        favTabActive = true;
-        renderGifDialogChrome(dlg);
-      },
-    },
-    svgIcon(favTabActive ? 'starFilled' : 'star', 13),
-    h('span', {}, `Favorites (${state.favoriteGifs.length})`),
-  );
-
-  tabBar.replaceChildren(searchBtn, favBtn);
-  host.classList.toggle('mg-gif-fav-mode', favTabActive);
-
-  const oldPanel = host.querySelector<HTMLElement>(':scope > [data-mg-gif-fav-panel="1"]');
-  if (favTabActive) {
-    const newPanel = buildFavoritesPanel(dlg);
-    if (oldPanel) oldPanel.replaceWith(newPanel);
-    else tabBar.insertAdjacentElement('afterend', newPanel);
-  } else {
-    oldPanel?.remove();
-    injectStarBadgesOnNativeGifs(dlg);
-  }
-
-  if (!observedDialogs.has(dlg)) {
-    observedDialogs.add(dlg);
-    let badgeTimer = 0;
-    const mo = new MutationObserver(() => {
-      if (!dlg.isConnected) {
-        mo.disconnect();
-        if (activeGifDialog === dlg) activeGifDialog = null;
-        return;
-      }
-      if (favTabActive) return;
-      window.clearTimeout(badgeTimer);
-      badgeTimer = window.setTimeout(() => {
-        if (dlg.isConnected && !favTabActive) injectStarBadgesOnNativeGifs(dlg);
-      }, 120);
-    });
-    mo.observe(dlg, { childList: true, subtree: true });
+  if (!favTabActive) {
+    scheduleStarBadgeScan(dlg);
   }
 }
 
@@ -940,16 +988,27 @@ export function refreshActiveGifDialog(): void {
 }
 
 export function tryEnhanceGifDialog(addedNode: Element): void {
-  if (!state.settings.enabled || !onMessages()) return;
-  if (addedNode.closest?.('[data-mg-gif-fav-panel="1"], [data-mg-gif-tabs="1"]')) return;
-  const dialogs: HTMLElement[] = [];
+  if (gifRenderGuard || !state.settings.enabled || !onMessages()) return;
+  if (addedNode.closest?.('[data-mg-gif-ui="1"]')) return;
+
   const enclosing = addedNode.closest?.<HTMLElement>('[role="dialog"]');
   if (enclosing) {
-    dialogs.push(enclosing);
-  } else {
-    addedNode.querySelectorAll<HTMLElement>('[role="dialog"]').forEach((d) => dialogs.push(d));
+    if (enclosing.dataset.mgGifReady === '1') {
+      // Already initialized — only scan for new GIF media tiles (debounced, zero chrome rebuild!)
+      if (!favTabActive && (addedNode.matches?.('img, video') || addedNode.querySelector?.('img, video'))) {
+        scheduleStarBadgeScan(enclosing);
+      }
+      return;
+    }
+    if (isMessengerGifDialog(enclosing)) {
+      renderGifDialogChrome(enclosing);
+    }
+    return;
   }
+
+  const dialogs = addedNode.querySelectorAll<HTMLElement>('[role="dialog"]');
   for (const dlg of dialogs) {
+    if (dlg.dataset.mgGifReady === '1') continue;
     if (isMessengerGifDialog(dlg)) {
       renderGifDialogChrome(dlg);
     }
@@ -966,14 +1025,13 @@ export function initFavoriteGifs(): void {
       );
       if (gifTrigger) {
         lastGifTriggerAt = Date.now();
-        // Reset to GIFs tab or keep last chosen tab — keep user's last choice, refresh once mounted
         window.setTimeout(() => {
           document.querySelectorAll<HTMLElement>('[role="dialog"]').forEach((dlg) => {
-            if (isVisible(dlg) && isMessengerGifDialog(dlg)) {
+            if (dlg.dataset.mgGifReady !== '1' && isVisible(dlg) && isMessengerGifDialog(dlg)) {
               renderGifDialogChrome(dlg);
             }
           });
-        }, 120);
+        }, 160);
       }
     },
     true,

@@ -2,6 +2,12 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.10.1] - 2026-12-27
+
+### Fixed
+- Fixed an infinite `MutationObserver` loop when opening Messenger's GIF popup (`renderGifDialogChrome` replaced tab/badge children, re-triggering `tryEnhanceGifDialog` on every mutation and freezing the page). Added a re-entrancy guard, `data-mg-gif-ready` once-only chrome initialization, and state-diffed star badges.
+- Redesigned the embedded **GIFs / Favorites** tab switcher to mount cleanly inside Messenger's inner rounded GIF card as a sleek segmented control matching the native popup width and styling.
+
 ## [2.10.0] - 2026-12-27
 
 ### Added
