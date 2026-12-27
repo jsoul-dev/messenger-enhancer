@@ -181,11 +181,12 @@ function extractGifFromElement(container: HTMLElement): DetectedGif | null {
     '';
 
   const fiberInfo = extractGifFromFiber(container) || extractGifFromFiber(img || video);
-  const label =
+  const rawLabel =
     (img?.getAttribute('alt') || '').trim() ||
     (container.getAttribute('aria-label') || '').trim() ||
     fiberInfo?.label ||
     '';
+  const label = rawLabel.replace(/^(?:send\s+)?gif:\s*/i, '').trim();
 
   // Prefer permanent GIPHY/Tenor URL from Fiber over expiring fbcdn URL
   if (fiberInfo && /(giphy|tenor)/i.test(fiberInfo.url)) {
@@ -850,16 +851,17 @@ function scheduleStarBadgeScan(dlg: HTMLElement): void {
 }
 
 function findGifCardHost(dlg: HTMLElement): { host: HTMLElement; anchor: Element | null } {
-  const searchInp = dlg.querySelector<HTMLInputElement>('input[type="search"], input[type="text"]');
+  const searchInp = dlg.querySelector<HTMLInputElement>(
+    'input[role="searchbox"], input[type="search"], input[type="text"]',
+  );
   if (searchInp) {
-    // Walk up from the search input to the immediate search-bar row inside the inner rounded card
+    // Live Messenger GIF dialog (274x352): Depth 3 is the 52px search header row inside Depth 4
+    // (274x352 flex column containing [searchRow, scrollGrid, footer] inside the rounded overflow:hidden card).
     let row: HTMLElement = searchInp;
     while (row.parentElement && row.parentElement !== dlg) {
       const parent = row.parentElement;
       const pr = parent.getBoundingClientRect();
       const rr = row.getBoundingClientRect();
-      // Once parent is much taller than the search row (it contains both search bar + GIF results list),
-      // `parent` is the inner rounded card and `row` is the search header row!
       if (pr.height >= rr.height + 120 && parent.children.length >= 2) {
         return { host: parent, anchor: row };
       }
@@ -887,7 +889,9 @@ function isMessengerGifDialog(el: HTMLElement): boolean {
   if (lbl.includes('emoji') && !lbl.includes('gif')) return false;
   if (lbl.includes('gif')) return true;
 
-  const searchInp = el.querySelector<HTMLInputElement>('input[type="search"], input[type="text"]');
+  const searchInp = el.querySelector<HTMLInputElement>(
+    'input[role="searchbox"], input[type="search"], input[type="text"]',
+  );
   const ph = (searchInp?.getAttribute('placeholder') || '').toLowerCase();
   const il = (searchInp?.getAttribute('aria-label') || '').toLowerCase();
   if (ph.includes('gif') || il.includes('gif')) return true;
