@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.9.6] - 2026-12-27
+
+### Fixed
+- Kept Messenger Enhancer's theme, scrollbar hiding, profile-dot hiding, and layout active when opening photos/videos in Messenger's media viewer (`/messenger_media`) instead of snapping back to Facebook's default UI until closing the lightbox (while keeping the media viewer's top controls visible even in Zen Mode and hiding floating chat pills over the photo).
+
 ## [2.9.5] - 2026-12-27
 
 ### Fixed

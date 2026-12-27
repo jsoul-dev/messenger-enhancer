@@ -53,7 +53,13 @@ import { closeDrawer, openDrawer, openDrawerToTab, refreshDrawer } from '@/ui/dr
 import { closeModal } from '@/ui/modal';
 import { initShortcutsAndMenu } from '@/ui/shortcuts';
 import { scheduleCloudPush } from '@/utils/cloudSync';
-import { isDarkMode, onMessages, tagLayout } from '@/utils/messengerDom';
+import {
+  isDarkMode,
+  isMessengerMediaPath,
+  isMessengerPath,
+  onMessages,
+  tagLayout,
+} from '@/utils/messengerDom';
 
 function applyAll(): void {
   applyThemeTokens();
@@ -66,6 +72,11 @@ function applyAll(): void {
     closeFormatPopover();
     exitBulkSelectMode();
     closeModal();
+    ensureFloatingControls();
+    return;
+  }
+  if (isMessengerMediaPath()) {
+    mountTopbarTrigger();
     ensureFloatingControls();
     return;
   }
@@ -198,10 +209,15 @@ function scheduleLogThemeSync(): void {
 // Watch DOM child additions for SPA navigation, context menus, and lazy-loaded chat rows
 let syncMainGuard = false;
 const syncMainBeforePaint = () => {
-  if (syncMainGuard || !onMessages() || !state.settings.enabled) return;
+  if (syncMainGuard || !onMessages() || isMessengerMediaPath() || !state.settings.enabled) return;
   syncMainGuard = true;
   try {
-    tagLayout();
+    if (isMessengerMediaPath()) {
+    mountTopbarTrigger();
+    ensureFloatingControls();
+    return;
+  }
+  tagLayout();
     syncChatThemeOverride();
     applyActiveChatAliases();
     mountChatNoteButton();
@@ -216,8 +232,14 @@ const observer = new MutationObserver((mutations) => {
   if (syncMainGuard) return;
 
   if (location.pathname !== lastPath) {
-    const wasOnMessages = lastPath.startsWith('/messages');
+    const wasOnMessages = isMessengerPath(lastPath);
     lastPath = location.pathname;
+    if (isMessengerMediaPath()) {
+      applyThemeTokens();
+      mountTopbarTrigger();
+      ensureFloatingControls();
+      return;
+    }
     closeNotePopover();
     closeSnippetPopup();
     closeFormatBar();

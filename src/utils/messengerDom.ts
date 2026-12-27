@@ -4,7 +4,11 @@ import { state } from '@/state/store';
 import type { RowInfo } from '@/typings';
 import { isVisible } from '@/utils/dom';
 
-export const onMessages = (): boolean => location.pathname.startsWith('/messages');
+export const isMessengerMediaPath = (pathname = location.pathname): boolean =>
+  pathname.startsWith('/messenger_media');
+export const isMessengerPath = (pathname = location.pathname): boolean =>
+  pathname.startsWith('/messages') || isMessengerMediaPath(pathname);
+export const onMessages = (): boolean => isMessengerPath(location.pathname);
 export const isDarkMode = (): boolean => document.documentElement.classList.contains('__fb-dark-mode');
 
 export function parseThreadId(href: string | null | undefined): string | null {

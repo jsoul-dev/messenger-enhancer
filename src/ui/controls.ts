@@ -3,7 +3,7 @@ import { hooks } from '@/state/hooks';
 import { saveSettings, state } from '@/state/store';
 import type { BooleanSettingKey, ListMode } from '@/typings';
 import { h, isVisible, svgIcon, toast } from '@/utils/dom';
-import { onMessages } from '@/utils/messengerDom';
+import { isMessengerMediaPath, onMessages } from '@/utils/messengerDom';
 
 let topTrigger: HTMLButtonElement | null = null;
 let hdrControls: HTMLElement | null = null;
@@ -15,7 +15,12 @@ const watchedScrollers = new WeakSet<Element>();
 
 export function updateBackToTop(): void {
   if (!backTopBtn) return;
-  if (!onMessages() || !state.settings.enabled || state.settings.listMode === 'hidden') {
+  if (
+    !onMessages() ||
+    isMessengerMediaPath() ||
+    !state.settings.enabled ||
+    state.settings.listMode === 'hidden'
+  ) {
     backTopBtn.classList.remove('mg-btt-show');
     return;
   }
@@ -210,7 +215,11 @@ export function ensureFloatingControls(): void {
     );
     document.body.append(edgeHandle);
   }
-  const showEdge = onMessages() && state.settings.enabled && state.settings.listMode !== 'full';
+  const showEdge =
+    onMessages() &&
+    !isMessengerMediaPath() &&
+    state.settings.enabled &&
+    state.settings.listMode !== 'full';
   edgeHandle.hidden = !showEdge;
   edgeHandle.title =
     state.settings.listMode === 'hidden'
@@ -280,7 +289,8 @@ export function ensureFloatingControls(): void {
     document.body.append(zenPill);
   }
 
-  const showPill = onMessages() && (state.settings.zenMode || !topTrigger?.isConnected);
+  const showPill =
+    onMessages() && !isMessengerMediaPath() && (state.settings.zenMode || !topTrigger?.isConnected);
   zenPill.hidden = !showPill;
   zenPill
     .querySelector('[data-mg-pill="sidebar"]')

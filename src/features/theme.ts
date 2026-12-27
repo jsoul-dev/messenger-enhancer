@@ -1,6 +1,6 @@
 import { THEMES } from '@/const';
 import { state } from '@/state/store';
-import { isDarkMode, onMessages } from '@/utils/messengerDom';
+import { isDarkMode, isMessengerMediaPath, onMessages } from '@/utils/messengerDom';
 
 export function applyThemeTokens(): void {
   const r = document.documentElement;
@@ -41,7 +41,8 @@ export function applyThemeTokens(): void {
   r.classList.toggle('mg-collapse-tabs', active && !!state.settings.collapseTabs);
   r.classList.toggle('mg-collapse-search', active && !!state.settings.collapseSearch);
   r.classList.toggle('mg-hide-info', active && !!state.settings.hideInfo);
-  r.classList.toggle('mg-zen', active && !!state.settings.zenMode);
+  const inMediaViewer = isMessengerMediaPath();
+  r.classList.toggle('mg-zen', active && !!state.settings.zenMode && !inMediaViewer);
   r.classList.toggle('mg-privacy', active && !!state.settings.privacyBlur);
   r.classList.toggle('mg-font-scaled', active && state.settings.messageFontSize !== 15);
   r.classList.toggle(
