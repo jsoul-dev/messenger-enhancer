@@ -1020,14 +1020,16 @@ export function tryEnhanceGifDialog(addedNode: Element): void {
 }
 
 const NATIVE_COMPOSER_POPOVER_BTN_SEL =
-  '[role="main"] [role="button"][aria-haspopup="dialog"][aria-expanded="true"]';
+  '[role="main"] [role="button"][aria-expanded="true"][aria-haspopup="dialog"], [role="main"] [role="button"][aria-expanded="true"][aria-haspopup="menu"]';
 
 function getOpenNativeComposerTriggers(except?: Element | null): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>(NATIVE_COMPOSER_POPOVER_BTN_SEL)].filter(
     (btn) => {
       if (except && (btn === except || btn.contains(except))) return false;
+      // Only target composer triggers (never message-row "More actions for ..." buttons inside [role="log"])
+      if (btn.closest('[role="log"]')) return false;
       const lbl = (btn.getAttribute('aria-label') || '').toLowerCase();
-      return /(gif|sticker|emoji)/i.test(lbl);
+      return /(gif|sticker|emoji|more actions)/i.test(lbl);
     },
   );
 }
@@ -1064,14 +1066,18 @@ export function initFavoriteGifs(): void {
         }, 160);
       }
 
-      // If clicking inside an open native popover dialog or our own composer popovers, keep it open
-      if (targetEl.closest('[role="dialog"], .mg-snippet-popup, .mg-fmt-pop')) return;
+      // If clicking inside an open native popover dialog/menu or our own composer popovers, keep it open
+      if (targetEl.closest('[role="dialog"], [role="menu"], .mg-snippet-popup, .mg-fmt-pop')) {
+        return;
+      }
 
-      // Snapshot any ALREADY-open native composer popovers (Sticker / GIF / Emoji), excluding the
-      // specific trigger currently being clicked so its own native toggle works normally.
-      const clickedNativeTrigger = targetEl.closest<HTMLElement>(
-        '[role="main"] [role="button"][aria-haspopup="dialog"]',
-      );
+      // Snapshot any ALREADY-open native composer popovers (Sticker / GIF / Emoji / + More actions),
+      // excluding the specific trigger currently being clicked so its own native toggle works normally.
+      const clickedNativeTrigger = !targetEl.closest('[role="log"]')
+        ? targetEl.closest<HTMLElement>(
+            '[role="main"] [role="button"][aria-haspopup="dialog"], [role="main"] [role="button"][aria-haspopup="menu"]',
+          )
+        : null;
       const prevOpenTriggers = getOpenNativeComposerTriggers(clickedNativeTrigger);
       if (prevOpenTriggers.length > 0) {
         // Wait briefly after the click: if Facebook already closed it natively, do nothing;

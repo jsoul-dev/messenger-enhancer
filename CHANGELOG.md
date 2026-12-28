@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.10.6] - 2026-12-28
+
+### Fixed
+- Included the composer **`+` (Open more actions)** menu (`aria-haspopup="menu"`) in composer popover mutual-exclusion and outside-click dismissal alongside **Sticker**, **GIF**, **Emoji**, **⚡ Snippets**, and **Aa Format**.
+
 ## [2.10.5] - 2026-12-28
 
 ### Fixed
