@@ -1,4 +1,5 @@
 import { MD_STYLES, UNICODE_FONT_DEFS } from '@/const';
+import { closeNativeComposerPopovers } from '@/features/favoriteGifs';
 import { hooks } from '@/state/hooks';
 import { saveSettings, state } from '@/state/store';
 import { makeToggleRow } from '@/ui/drawer/helpers';
@@ -473,6 +474,8 @@ export function toggleFormatPopover(mode: 'composer' | 'selection' = 'composer')
     closeFormatPopover();
     return;
   }
+  closeSnippetPopup();
+  closeNativeComposerPopovers();
   fmtPopMode = mode;
   renderFormatPopover();
 }

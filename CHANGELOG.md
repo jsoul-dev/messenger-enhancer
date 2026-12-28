@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.10.5] - 2026-12-28
+
+### Fixed
+- Prevented composer popovers (**Sticker**, **GIF**, **Emoji**, **⚡ Snippets**, and **Aa Format**) from stacking on top of each other when switching buttons, and ensured clicking anywhere outside an open composer popover always dismisses it cleanly.
+
 ## [2.10.4] - 2026-12-28
 
 ### Fixed

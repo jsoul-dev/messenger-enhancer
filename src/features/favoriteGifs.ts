@@ -1019,14 +1019,40 @@ export function tryEnhanceGifDialog(addedNode: Element): void {
   }
 }
 
+const NATIVE_COMPOSER_POPOVER_BTN_SEL =
+  '[role="main"] [role="button"][aria-haspopup="dialog"][aria-expanded="true"]';
+
+function getOpenNativeComposerTriggers(except?: Element | null): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>(NATIVE_COMPOSER_POPOVER_BTN_SEL)].filter(
+    (btn) => {
+      if (except && (btn === except || btn.contains(except))) return false;
+      const lbl = (btn.getAttribute('aria-label') || '').toLowerCase();
+      return /(gif|sticker|emoji)/i.test(lbl);
+    },
+  );
+}
+
+export function closeNativeComposerPopovers(except?: Element | null): void {
+  const openBtns = getOpenNativeComposerTriggers(except);
+  for (const btn of openBtns) {
+    if (btn.isConnected && btn.getAttribute('aria-expanded') === 'true') {
+      btn.click();
+    }
+  }
+}
+
 export function initFavoriteGifs(): void {
   document.addEventListener(
     'pointerdown',
     (e) => {
       if (!onMessages() || !state.settings.enabled) return;
-      const gifTrigger = (e.target as Element | null)?.closest<HTMLElement>(
-        '[role="button"][aria-label*="GIF" i]',
-      );
+      const targetEl = e.target as Element | null;
+      if (!targetEl) return;
+
+      // Ignore clicks inside our confirmation modal or settings drawer
+      if (targetEl.closest('.mg-modal-backdrop, .mg-drawer-backdrop')) return;
+
+      const gifTrigger = targetEl.closest<HTMLElement>('[role="button"][aria-label*="GIF" i]');
       if (gifTrigger) {
         lastGifTriggerAt = Date.now();
         window.setTimeout(() => {
@@ -1036,6 +1062,27 @@ export function initFavoriteGifs(): void {
             }
           });
         }, 160);
+      }
+
+      // If clicking inside an open native popover dialog or our own composer popovers, keep it open
+      if (targetEl.closest('[role="dialog"], .mg-snippet-popup, .mg-fmt-pop')) return;
+
+      // Snapshot any ALREADY-open native composer popovers (Sticker / GIF / Emoji), excluding the
+      // specific trigger currently being clicked so its own native toggle works normally.
+      const clickedNativeTrigger = targetEl.closest<HTMLElement>(
+        '[role="main"] [role="button"][aria-haspopup="dialog"]',
+      );
+      const prevOpenTriggers = getOpenNativeComposerTriggers(clickedNativeTrigger);
+      if (prevOpenTriggers.length > 0) {
+        // Wait briefly after the click: if Facebook already closed it natively, do nothing;
+        // if it stayed stuck open (e.g. switching buttons or clicking outside), close it cleanly!
+        window.setTimeout(() => {
+          for (const btn of prevOpenTriggers) {
+            if (btn.isConnected && btn.getAttribute('aria-expanded') === 'true') {
+              btn.click();
+            }
+          }
+        }, 50);
       }
     },
     true,

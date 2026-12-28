@@ -1,3 +1,4 @@
+import { closeNativeComposerPopovers } from '@/features/favoriteGifs';
 import { hooks } from '@/state/hooks';
 import { state } from '@/state/store';
 import type { SlashContext, SnippetItem } from '@/typings';
@@ -195,6 +196,8 @@ export function openSnippetPicker(): void {
     closeSnippetPopup();
     return;
   }
+  hooks.closeFormatPopover();
+  closeNativeComposerPopovers();
   snippetSlashCtx = null;
   snippetActiveIdx = 0;
   const composer = tb.closest('[role="region"]') || tb;

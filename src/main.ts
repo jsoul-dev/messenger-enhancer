@@ -142,6 +142,7 @@ hooks.mountComposerSnippetButton = mountComposerSnippetButton;
 hooks.toggleBulkSelectMode = toggleBulkSelectMode;
 hooks.isBulkSelectMode = isBulkSelectMode;
 hooks.toggleFormatPopover = toggleFormatPopover;
+hooks.closeFormatPopover = closeFormatPopover;
 hooks.preloadPins = (opts) => {
   void maybePreloadPins(opts);
 };
