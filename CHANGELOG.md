@@ -2,6 +2,11 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.10.4] - 2026-12-28
+
+### Fixed
+- Hid the top-bar Sparkle settings button while viewing photos/videos in Messenger's `/messenger_media` lightbox so it never overlaps the image viewer's **Forward** / **Download** controls.
+
 ## [2.10.3] - 2026-12-27
 
 ### Fixed

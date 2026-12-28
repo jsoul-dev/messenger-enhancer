@@ -42,6 +42,7 @@ export function applyThemeTokens(): void {
   r.classList.toggle('mg-collapse-search', active && !!state.settings.collapseSearch);
   r.classList.toggle('mg-hide-info', active && !!state.settings.hideInfo);
   const inMediaViewer = isMessengerMediaPath();
+  r.classList.toggle('mg-media-viewer', inMessages && inMediaViewer);
   r.classList.toggle('mg-zen', active && !!state.settings.zenMode && !inMediaViewer);
   r.classList.toggle('mg-privacy', active && !!state.settings.privacyBlur);
   r.classList.toggle('mg-font-scaled', active && state.settings.messageFontSize !== 15);

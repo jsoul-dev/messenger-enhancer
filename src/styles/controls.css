@@ -45,6 +45,9 @@ html.mg-active [data-mg="sb-hdr-btns"] {
 .mg-icon-btn:active { transform: scale(0.94); }
 
 /* Topbar Sparkle Trigger (matches Facebook's 40x40 Account Controls buttons) */
+html.mg-media-viewer .mg-top-trigger {
+  display: none !important;
+}
 .mg-top-trigger {
   width: 40px;
   height: 40px;
