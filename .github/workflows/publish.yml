@@ -79,6 +79,133 @@ jobs:
           console.log(`Extracted release notes for ${tag} (${notes.length} chars) -> ${outPath}`);
           EOF
 
+      - name: Prepare GitHub Pages & auto-updating mirror artifacts
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import fs from 'node:fs';
+
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const [owner, repoName] = process.env.REPO.split('/');
+          const pagesBase = `https://${owner}.github.io/${repoName}`;
+          const updateHeaders = [
+            `// @updateURL    ${pagesBase}/install.meta.js`,
+            `// @downloadURL  ${pagesBase}/install.user.js`,
+          ].join('\n');
+
+          const injectHeaders = (src) =>
+            src.replace(/(\r?\n\/\/ ==\/UserScript==)/, `\n${updateHeaders}$1`);
+
+          const userJs = fs.readFileSync('dist/messenger-enhancer.user.js', 'utf8');
+          const metaJs = fs.readFileSync('dist/messenger-enhancer.meta.js', 'utf8');
+
+          fs.writeFileSync('dist/install.user.js', injectHeaders(userJs), 'utf8');
+          fs.writeFileSync('dist/install.meta.js', injectHeaders(metaJs), 'utf8');
+          fs.writeFileSync('dist/.nojekyll', '', 'utf8');
+
+          const html = `<!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title>Messenger Enhancer v${pkg.version} — Install</title>
+            <style>
+              :root { color-scheme: dark; }
+              * { box-sizing: border-box; }
+              body {
+                margin: 0;
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+                padding: 24px;
+                font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                background: radial-gradient(circle at top, #21162a 0%, #0d0c13 70%);
+                color: #f4f4f6;
+              }
+              main {
+                width: 100%;
+                max-width: 560px;
+                padding: 32px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(24, 21, 33, 0.88);
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+              }
+              .badge {
+                display: inline-block;
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 12px;
+                font-weight: 600;
+                background: rgba(255, 79, 154, 0.16);
+                color: #ff7eb6;
+                border: 1px solid rgba(255, 79, 154, 0.35);
+              }
+              h1 { margin: 12px 0 8px; font-size: 28px; line-height: 1.2; }
+              p { margin: 0 0 20px; color: #b7b5c4; line-height: 1.55; font-size: 15px; }
+              .actions { display: grid; gap: 10px; margin-bottom: 18px; }
+              a.btn {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 13px 16px;
+                border-radius: 10px;
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 15px;
+                transition: transform 0.12s ease, opacity 0.12s ease;
+              }
+              a.btn:hover { transform: translateY(-1px); opacity: 0.94; }
+              a.primary { background: #ff4f9a; color: #120810; }
+              a.secondary {
+                background: rgba(255, 255, 255, 0.06);
+                color: #f4f4f6;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+              }
+              .hint { font-size: 12px; font-weight: 500; opacity: 0.8; }
+              footer {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px;
+                padding-top: 14px;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                font-size: 13px;
+              }
+              footer a { color: #9ec5ff; text-decoration: none; }
+              footer a:hover { text-decoration: underline; }
+            </style>
+          </head>
+          <body>
+            <main>
+              <span class="badge">v${pkg.version} · Auto-Updating</span>
+              <h1>Messenger Enhancer</h1>
+              <p>${pkg.description}</p>
+              <div class="actions">
+                <a class="btn primary" href="./install.user.js">
+                  <span>Install Directly (GitHub Pages)</span>
+                  <span class="hint">Auto-updates via .meta.js</span>
+                </a>
+                <a class="btn secondary" href="https://greasyfork.org/en/scripts/612549-messenger-enhancer">
+                  <span>Install via Greasy Fork</span>
+                  <span class="hint">Recommended · Auto-synced</span>
+                </a>
+              </div>
+              <p style="font-size:13px;margin-bottom:16px;">
+                Requires a userscript manager such as <strong>Violentmonkey</strong> (recommended) or <strong>Tampermonkey</strong>. Automatic updates work from every install option above.
+              </p>
+              <footer>
+                <a href="https://github.com/${process.env.REPO}">GitHub Repository</a>
+                <a href="https://github.com/${process.env.REPO}/releases">Releases</a>
+                <a href="https://github.com/${process.env.REPO}/blob/main/CHANGELOG.md">Changelog</a>
+              </footer>
+            </main>
+          </body>
+          </html>
+          `;
+          fs.writeFileSync('dist/index.html', html.replace(/^          /gm, ''), 'utf8');
+          EOF
+
       - name: Publish dist branch
         run: |
           git config user.name "github-actions[bot]"
@@ -88,7 +215,11 @@ jobs:
           git rm -rf . > /dev/null 2>&1 || true
           cp dist/messenger-enhancer.user.js .
           cp dist/messenger-enhancer.meta.js .
-          git add messenger-enhancer.user.js messenger-enhancer.meta.js
+          cp dist/install.user.js .
+          cp dist/install.meta.js .
+          cp dist/index.html .
+          cp dist/.nojekyll .
+          git add messenger-enhancer.user.js messenger-enhancer.meta.js install.user.js install.meta.js index.html .nojekyll
           git commit -m "chore(dist): publish ${{ github.ref_name }}"
           git push origin HEAD:refs/heads/dist --force
 

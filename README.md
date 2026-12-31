@@ -3,7 +3,8 @@
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
 
 [![Version](https://img.shields.io/badge/version-2.10.6-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
-[![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-install-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
+[![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-recommended-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-direct%20install-2563eb?style=flat-square)](https://jsoul-dev.github.io/messenger-enhancer/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
 [![Vite + Monkey](https://img.shields.io/badge/built%20with-vite--plugin--monkey-8b5cf6?style=flat-square)](https://github.com/lisonge/vite-plugin-monkey)
@@ -15,9 +16,13 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
 
 ## Installation
 
-1. Install a userscript manager ([Violentmonkey](https://violentmonkey.github.io/) recommended; also compatible with Tampermonkey).
-2. **[Install Messenger Enhancer on Greasy Fork](https://greasyfork.org/en/scripts/612549-messenger-enhancer)** *(auto-synced with automatic updates)*.
+1. Install a userscript manager ([Violentmonkey](https://violentmonkey.github.io/) recommended; also compatible with [Tampermonkey](https://www.tampermonkey.net/)).
+2. **Recommended — [Install via Greasy Fork](https://greasyfork.org/en/scripts/612549-messenger-enhancer)**: no login required, auto-synced with automatic updates.
 3. Open [facebook.com/messages](https://www.facebook.com/messages) and click the **Sparkle** icon next to Facebook's top-right account controls (or press `Alt+G`) to open Settings.
+
+### Alternative Install Mirrors (all auto-update)
+- **[GitHub Pages (Direct Install)](https://jsoul-dev.github.io/messenger-enhancer/)** — 1-click install directly from `install.user.js` with lightweight `.meta.js` automatic updates (no third-party site needed).
+- **[GitHub Releases](https://github.com/jsoul-dev/messenger-enhancer/releases)** — versioned release archives and changelogs.
 
 ---
 

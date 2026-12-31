@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Install from Greasy Fork
+  - name: Install from Greasy Fork (Recommended)
     url: https://greasyfork.org/en/scripts/612549-messenger-enhancer
-    about: Install or update Messenger Enhancer via Greasy Fork
+    about: Install or update Messenger Enhancer via Greasy Fork (auto-synced)
+  - name: Install from GitHub Pages (Direct)
+    url: https://jsoul-dev.github.io/messenger-enhancer/
+    about: Direct 1-click userscript installation with automatic updates via GitHub Pages
