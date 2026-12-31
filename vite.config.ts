@@ -9,7 +9,7 @@ const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json')
 };
 
 const iconSvg = readFileSync(
-  resolve(import.meta.dirname, 'brand/logo/messenger-enhancer-app-icon-dark.svg'),
+  resolve(import.meta.dirname, 'brand/logo/messenger-enhancer-symbol-app-icon.svg'),
   'utf8',
 )
   .replace(/\s+/g, ' ')

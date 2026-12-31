@@ -1,22 +1,22 @@
-<p align="center">
+<div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./brand/logo/messenger-enhancer-horizontal-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./brand/logo/messenger-enhancer-horizontal.svg" />
     <img alt="Messenger Enhancer" src="./brand/logo/messenger-enhancer-horizontal.svg" width="380" />
   </picture>
-</p>
 
-# Messenger Enhancer
+  <p><strong>A modern visual redesign and power-user productivity suite for Facebook Messenger (<code>facebook.com/messages</code>).</strong></p>
 
-**A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
-
-[![Version](https://img.shields.io/badge/version-2.10.6-ff4f9a?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
-[![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-recommended-670000?style=flat-square)](https://greasyfork.org/en/scripts/612549-messenger-enhancer)
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-direct%20install-2563eb?style=flat-square)](https://jsoul-dev.github.io/messenger-enhancer/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)](https://www.typescriptlang.org/)
-[![Vite + Monkey](https://img.shields.io/badge/built%20with-vite--plugin--monkey-8b5cf6?style=flat-square)](https://github.com/lisonge/vite-plugin-monkey)
-[![Trusted Types Safe](https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-06b6d4?style=flat-square)](#architecture--development)
+  <p>
+    <a href="https://greasyfork.org/en/scripts/612549-messenger-enhancer"><img alt="Version" src="https://img.shields.io/badge/version-2.10.7-0866ff?style=flat-square" /></a>
+    <a href="https://greasyfork.org/en/scripts/612549-messenger-enhancer"><img alt="Greasy Fork" src="https://img.shields.io/badge/Greasy%20Fork-recommended-670000?style=flat-square" /></a>
+    <a href="https://jsoul-dev.github.io/messenger-enhancer/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-direct%20install-2563eb?style=flat-square" /></a>
+    <a href="https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" /></a>
+    <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square" /></a>
+    <a href="https://github.com/lisonge/vite-plugin-monkey"><img alt="Vite + Monkey" src="https://img.shields.io/badge/built%20with-vite--plugin--monkey-8b5cf6?style=flat-square" /></a>
+    <a href="#architecture--development"><img alt="Trusted Types Safe" src="https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-06b6d4?style=flat-square" /></a>
+  </p>
+</div>
 
 Built directly against Facebook Messenger's live DOM and CSS variables — **zero external runtime dependencies** and **zero `innerHTML` usage** for full Trusted Types CSP compliance.
 

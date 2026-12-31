@@ -2,6 +2,15 @@
 
 All notable changes to **Messenger Enhancer** are documented in this file.
 
+## [2.10.7] - 2026-12-31
+
+### Added
+- Designed and added the custom **Lumen Bubble** brand identity (`brand/logo/` and `brand/BRAND-GUIDELINES.md`) in Facebook Blue (`#0866FF`) / Obsidian (`#0C0D12`) with outlined lockups, small-size and reversed cuts, and web icon set.
+
+### Changed
+- Replaced the Facebook favicon userscript `@icon` with a self-contained inline SVG **Lumen Bubble** icon for crisp rendering in Violentmonkey, Tampermonkey, and Greasy Fork.
+- Updated the Facebook top-bar settings trigger, floating Zen pill settings button, Settings drawer brand badge, README header, and GitHub Pages install page to use the new **Lumen Bubble** logo.
+
 ## [2.10.6] - 2026-12-28
 
 ### Fixed

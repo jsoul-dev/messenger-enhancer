@@ -130,7 +130,7 @@ jobs:
                 place-items: center;
                 padding: 24px;
                 font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                background: radial-gradient(circle at top, #21162a 0%, #0d0c13 70%);
+                background: radial-gradient(circle at top, #12213d 0%, #0c0d12 70%);
                 color: #f4f4f6;
               }
               main {
@@ -148,9 +148,9 @@ jobs:
                 border-radius: 999px;
                 font-size: 12px;
                 font-weight: 600;
-                background: rgba(255, 79, 154, 0.16);
-                color: #ff7eb6;
-                border: 1px solid rgba(255, 79, 154, 0.35);
+                background: rgba(8, 102, 255, 0.16);
+                color: #7ab3ff;
+                border: 1px solid rgba(8, 102, 255, 0.38);
               }
               .brand-logo { display: block; height: 42px; width: auto; margin: 14px 0 12px; }
               h1 { margin: 12px 0 8px; font-size: 28px; line-height: 1.2; }
@@ -168,7 +168,7 @@ jobs:
                 transition: transform 0.12s ease, opacity 0.12s ease;
               }
               a.btn:hover { transform: translateY(-1px); opacity: 0.94; }
-              a.primary { background: #ff4f9a; color: #120810; }
+              a.primary { background: #0866ff; color: #ffffff; }
               a.secondary {
                 background: rgba(255, 255, 255, 0.06);
                 color: #f4f4f6;

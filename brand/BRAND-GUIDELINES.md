@@ -1,16 +1,16 @@
 # Messenger Enhancer — Brand & Logo Guidelines
 
 ## 1. The Logo — *Lumen Bubble*
-- **Idea:** A soft-squircle speech bubble with a sculptural 4-point spark carved directly from its center as negative space — replacing Messenger's lightning bolt with a calm, crafted glow.
+- **Idea:** A soft-squircle speech bubble with a sculptural 4-point spark carved directly from its center as negative space — replacing Messenger's lightning bolt with a calm, crafted glow in Facebook Blue (`#0866FF`).
 - **Versions** (all in `brand/logo/`):
-  - **Primary symbol**: `messenger-enhancer-symbol.svg` (Midnight Rose `#FF4F9A`, `256×256` master)
+  - **Primary symbol**: `messenger-enhancer-symbol.svg` (Facebook Blue `#0866FF`, `256×256` master)
   - **Small-size / favicon cut**: `messenger-enhancer-symbol-small.svg` (wider spark cutout & reinforced tail for `16–24 px` rendering)
   - **Thinned reversed symbol**: `messenger-enhancer-symbol-reversed.svg` (pure white `#FFFFFF`, optically thinned ~3% to counter dark-background irradiation)
-  - **App icons**: `messenger-enhancer-symbol-app-icon.svg` (white on Midnight Rose tile) · `messenger-enhancer-app-icon-dark.svg` (Midnight Rose on Obsidian tile)
+  - **App icons**: `messenger-enhancer-symbol-app-icon.svg` (white on Facebook Blue tile) · `messenger-enhancer-app-icon-dark.svg` (Facebook Blue on Obsidian tile)
   - **Horizontal lockups** *(outlined paths, zero `<text>`)*: `messenger-enhancer-horizontal.svg` (light mode) · `messenger-enhancer-horizontal-dark.svg` (dark mode)
   - **Stacked lockups**: `messenger-enhancer-stacked.svg` · `messenger-enhancer-stacked-dark.svg`
   - **Wordmark only**: `messenger-enhancer-wordmark.svg` · `messenger-enhancer-wordmark-dark.svg`
-  - **One-colour masters**: `*-black.svg`, `*-white.svg`, `*-mono-ff4f9a.svg`, `*-mono-0c0d12.svg`
+  - **One-colour masters**: `*-black.svg`, `*-white.svg`, `*-mono-0866ff.svg`, `*-mono-0c0d12.svg`
   - **Web / PWA icon set**: `brand/logo/web-icons/` (`favicon.ico`, `favicon-16/32/48.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`, `site.webmanifest`)
 
 ## 2. Clear Space
@@ -27,8 +27,8 @@ Maintain a minimum clear zone of **1 × `u`** around all sides of the symbol or 
 ### Primary
 | Name | HEX | RGB | CMYK (approx.) | Pantone (approx.) | Role |
 |---|---|---|---|---|---|
-| **Midnight Rose** | `#FF4F9A` | `255, 79, 154` | `0 / 78 / 18 / 0` | `212 C` | Signature symbol, primary CTA, active highlights |
-| **Rose Deep** | `#D62872` | `214, 40, 114` | `10 / 95 / 32 / 0` | `214 C` | Accessible pink text on light backgrounds (`5.1:1` contrast on `#FFFFFF`) |
+| **Messenger Blue** | `#0866FF` | `8, 102, 255` | `88 / 58 / 0 / 0` | `2728 C` | Signature symbol, primary brand colour (`4.7:1` contrast on `#FFFFFF`) |
+| **Deep Cobalt** | `#0052D9` | `0, 82, 217` | `94 / 68 / 0 / 0` | `286 C` | High-contrast pressed/hover state on light surfaces |
 | **Obsidian Ink** | `#0C0D12` | `12, 13, 18` | `82 / 74 / 62 / 88` | `Black 6 C` | Primary dark canvas, dark app-icon tile, light-mode wordmark |
 | **Surface Slate** | `#14161F` | `20, 22, 31` | `78 / 70 / 56 / 74` | `433 C` | Elevated dark UI cards and drawer surfaces |
 
@@ -36,16 +36,16 @@ Maintain a minimum clear zone of **1 × `u`** around all sides of the symbol or 
 | Name | HEX | RGB | Role |
 |---|---|---|---|
 | **Cloud White** | `#EEF0F6` | `238, 240, 246` | Primary wordmark & UI text on dark backgrounds |
-| **Muted Slate (Light)** | `#6A6275` | `106, 98, 117` | Secondary `Enhancer` wordmark on light surfaces |
-| **Muted Slate (Dark)** | `#98A0B3` | `152, 160, 179` | Secondary `Enhancer` wordmark on dark surfaces |
-| **Theme Suite Accents** | `#8B5CF6` · `#06B6D4` · `#10B981` · `#F59E0B` | — | Companion UI presets (*Aurora Violet*, *Ocean Glass*, *Emerald Noir*, *Amber Dusk*) — never replace Midnight Rose on official brand lockups unless dynamically mirroring the user's active in-app theme |
+| **Muted Slate (Light)** | `#5B6478` | `91, 100, 120` | Secondary `Enhancer` wordmark on light surfaces |
+| **Muted Slate (Dark)** | `#95A0B5` | `149, 160, 181` | Secondary `Enhancer` wordmark on dark surfaces |
+| **Theme Suite Accents** | `#FF4F9A` · `#8B5CF6` · `#06B6D4` · `#10B981` · `#F59E0B` | — | Companion in-app theme presets (*Midnight Rose*, *Aurora Violet*, *Ocean Glass*, *Emerald Noir*, *Amber Dusk*) |
 
 *(Pantone and CMYK values are approximations — proof against physical swatches before print production.)*
 
 ### Approved Logo / Background Pairs
-- **Full colour (light mode)** on pure white `#FFFFFF` or soft tint `#F5F2F6`
-- **Full colour (dark mode)** on Obsidian Ink `#0C0D12` or Surface Slate `#14161F` (`#FF4F9A` on `#0C0D12` achieves `6.5:1` contrast)
-- **Reversed white** (`messenger-enhancer-symbol-reversed.svg`) on Midnight Rose `#FF4F9A` or Obsidian `#0C0D12`
+- **Full colour (light mode)** on pure white `#FFFFFF` or soft neutral `#F3F5F9`
+- **Full colour (dark mode)** on Obsidian Ink `#0C0D12` or Surface Slate `#14161F`
+- **Reversed white** (`messenger-enhancer-symbol-reversed.svg`) on Messenger Blue `#0866FF` or Obsidian `#0C0D12`
 - **One-colour black / `currentColor`** for Facebook's native topbar controls, print, or monochrome contexts
 
 ## 5. Typography
