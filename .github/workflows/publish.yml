@@ -152,7 +152,7 @@ jobs:
                 color: #7ab3ff;
                 border: 1px solid rgba(8, 102, 255, 0.38);
               }
-              .brand-logo { display: block; height: 42px; width: auto; margin: 14px 0 12px; }
+              .brand-logo { display: block; width: 320px; max-width: 100%; height: auto; margin: -4px 0 -4px -13px; }
               h1 { margin: 12px 0 8px; font-size: 28px; line-height: 1.2; }
               p { margin: 0 0 20px; color: #b7b5c4; line-height: 1.55; font-size: 15px; }
               .actions { display: grid; gap: 10px; margin-bottom: 18px; }
