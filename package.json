@@ -29,7 +29,8 @@
     "build": "tsc -b --noEmit && vite build",
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
-    "format": "prettier --write src/"
+    "test": "node --import ./tests/register-alias.mjs --test tests/*.test.ts",
+    "format": "prettier --write src/ tests/"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
