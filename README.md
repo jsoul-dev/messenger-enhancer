@@ -12,13 +12,10 @@
     <a href="https://greasyfork.org/en/scripts/612549-messenger-enhancer"><img alt="Greasy Fork" src="https://img.shields.io/badge/Greasy%20Fork-recommended-670000?style=flat-square" /></a>
     <a href="https://jsoul-dev.github.io/messenger-enhancer/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-direct%20install-2563eb?style=flat-square" /></a>
     <a href="https://github.com/jsoul-dev/messenger-enhancer/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" /></a>
-    <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square" /></a>
-    <a href="https://github.com/lisonge/vite-plugin-monkey"><img alt="Vite + Monkey" src="https://img.shields.io/badge/built%20with-vite--plugin--monkey-8b5cf6?style=flat-square" /></a>
-    <a href="#architecture--development"><img alt="Trusted Types Safe" src="https://img.shields.io/badge/CSP-Trusted%20Types%20Safe-06b6d4?style=flat-square" /></a>
   </p>
-</div>
 
-Built directly against Facebook Messenger's live DOM and CSS variables — **zero external runtime dependencies** and **zero `innerHTML` usage** for full Trusted Types CSP compliance.
+  <p><sub>Zero runtime dependencies · Built directly on Messenger's live DOM &amp; CSS variables · Trusted Types CSP compliant</sub></p>
+</div>
 
 ---
 
@@ -107,7 +104,7 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
 
 ## Architecture & Development
 
-This project is written in strict TypeScript and modular CSS, bundled with **Vite** and **`vite-plugin-monkey`**:
+This project is written in strict TypeScript and modular CSS, bundled with **Vite** and **`vite-plugin-monkey`** — with **zero external runtime dependencies** and **zero `innerHTML` usage** for full Trusted Types CSP compliance:
 
 ```text
 src/
