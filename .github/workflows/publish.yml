@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   publish:
@@ -206,6 +208,11 @@ jobs:
           fs.writeFileSync('dist/index.html', html.replace(/^          /gm, ''), 'utf8');
           EOF
 
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
       - name: Publish dist branch
         run: |
           git config user.name "github-actions[bot]"
@@ -233,3 +240,14 @@ jobs:
             dist/messenger-enhancer.meta.js \
             --title "Messenger Enhancer ${GITHUB_REF_NAME}" \
             --notes-file "${RUNNER_TEMP}/release-notes.md"
+
+  deploy-pages:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
