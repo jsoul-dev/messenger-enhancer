@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./brand/logo/messenger-enhancer-horizontal-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./brand/logo/messenger-enhancer-horizontal.svg" />
+    <img alt="Messenger Enhancer" src="./brand/logo/messenger-enhancer-horizontal.svg" width="380" />
+  </picture>
+</p>
+
 # Messenger Enhancer
 
 **A modern visual redesign and power-user productivity suite for Facebook Messenger (`facebook.com/messages`).**
@@ -18,7 +26,7 @@ Built directly against Facebook Messenger's live DOM and CSS variables — **zer
 
 1. Install a userscript manager ([Violentmonkey](https://violentmonkey.github.io/) recommended; also compatible with [Tampermonkey](https://www.tampermonkey.net/)).
 2. **Recommended — [Install via Greasy Fork](https://greasyfork.org/en/scripts/612549-messenger-enhancer)**: no login required, auto-synced with automatic updates.
-3. Open [facebook.com/messages](https://www.facebook.com/messages) and click the **Sparkle** icon next to Facebook's top-right account controls (or press `Alt+G`) to open Settings.
+3. Open [facebook.com/messages](https://www.facebook.com/messages) and click the **Messenger Enhancer** icon next to Facebook's top-right account controls (or press `Alt+G`) to open Settings.
 
 ### Alternative Install Mirrors (all auto-update)
 - **[GitHub Pages (Direct Install)](https://jsoul-dev.github.io/messenger-enhancer/)** — 1-click install directly from `install.user.js` with lightweight `.meta.js` automatic updates (no third-party site needed).

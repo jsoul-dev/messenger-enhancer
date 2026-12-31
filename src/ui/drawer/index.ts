@@ -90,7 +90,7 @@ function buildDrawer(): void {
       h(
         'div',
         { class: 'mg-brand' },
-        h('div', { class: 'mg-brand-badge' }, svgIcon('sparkle', 18)),
+        h('div', { class: 'mg-brand-badge' }, svgIcon('brand', 20)),
         h('div', {}, h('h2', {}, 'Messenger Enhancer'), h('small', {}, `v${VERSION} · Violentmonkey`)),
       ),
       h(

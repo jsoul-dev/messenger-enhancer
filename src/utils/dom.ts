@@ -66,6 +66,15 @@ export function svgIcon(name: string, size = 18): SVGSVGElement {
   };
 
   switch (name) {
+    case 'brand':
+      svg.setAttribute('viewBox', '0 0 256 256');
+      svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('stroke', 'none');
+      draw('path', {
+        'fill-rule': 'evenodd',
+        d: 'M20 92 C20 44 44 20 94 20 H162 C212 20 236 44 236 92 V138 C236 186 212 210 162 210 H96 C74 210 56 222 40 234 C31 240 20 234 22 222 C25 207 27 196 27 182 C27 168 20 156 20 138 Z M128 42 C138 84 158 104 200 114 C158 124 138 144 128 186 C118 144 98 124 56 114 C98 104 118 84 128 42 Z',
+      });
+      break;
     case 'sparkle':
       draw('path', {
         d: 'M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.5l-1.9-5.4L5 10.2l5.1-1.9L12 3z',

@@ -8,6 +8,15 @@ const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json')
   description: string;
 };
 
+const iconSvg = readFileSync(
+  resolve(import.meta.dirname, 'brand/logo/messenger-enhancer-app-icon-dark.svg'),
+  'utf8',
+)
+  .replace(/\s+/g, ' ')
+  .replace(/>\s+</g, '><')
+  .trim();
+const userscriptIcon = `data:image/svg+xml;base64,${Buffer.from(iconSvg, 'utf8').toString('base64')}`;
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
@@ -38,7 +47,7 @@ export default defineConfig({
         description: pkg.description,
         homepageURL: 'https://github.com/jsoul-dev/messenger-enhancer',
         supportURL: 'https://github.com/jsoul-dev/messenger-enhancer/issues',
-        icon: 'https://www.facebook.com/favicon.ico',
+        icon: userscriptIcon,
         match: ['https://www.facebook.com/*'],
         'run-at': 'document-idle',
         noframes: true,

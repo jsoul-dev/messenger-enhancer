@@ -109,7 +109,7 @@ export function mountTopbarTrigger(): void {
           hooks.openDrawer();
         },
       },
-      svgIcon('sparkle', 19),
+      svgIcon('brand', 20),
     );
   }
 
@@ -283,7 +283,7 @@ export function ensureFloatingControls(): void {
           title: 'Messenger Enhancer Settings (Alt+G)',
           onClick: () => hooks.openDrawer(),
         },
-        svgIcon('sparkle', 16),
+        svgIcon('brand', 17),
       ),
     );
     document.body.append(zenPill);

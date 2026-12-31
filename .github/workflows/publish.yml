@@ -105,6 +105,10 @@ jobs:
           fs.writeFileSync('dist/install.user.js', injectHeaders(userJs), 'utf8');
           fs.writeFileSync('dist/install.meta.js', injectHeaders(metaJs), 'utf8');
           fs.writeFileSync('dist/.nojekyll', '', 'utf8');
+          fs.copyFileSync('brand/logo/web-icons/favicon.ico', 'dist/favicon.ico');
+          fs.copyFileSync('brand/logo/web-icons/favicon.svg', 'dist/favicon.svg');
+          fs.copyFileSync('brand/logo/web-icons/apple-touch-icon.png', 'dist/apple-touch-icon.png');
+          fs.copyFileSync('brand/logo/messenger-enhancer-horizontal-dark.svg', 'dist/logo.svg');
 
           const html = `<!doctype html>
           <html lang="en">
@@ -112,6 +116,10 @@ jobs:
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <title>Messenger Enhancer v${pkg.version} — Install</title>
+            <link rel="icon" href="./favicon.ico" sizes="any" />
+            <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+            <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+            <meta name="theme-color" content="#0C0D12" />
             <style>
               :root { color-scheme: dark; }
               * { box-sizing: border-box; }
@@ -144,6 +152,7 @@ jobs:
                 color: #ff7eb6;
                 border: 1px solid rgba(255, 79, 154, 0.35);
               }
+              .brand-logo { display: block; height: 42px; width: auto; margin: 14px 0 12px; }
               h1 { margin: 12px 0 8px; font-size: 28px; line-height: 1.2; }
               p { margin: 0 0 20px; color: #b7b5c4; line-height: 1.55; font-size: 15px; }
               .actions { display: grid; gap: 10px; margin-bottom: 18px; }
@@ -181,7 +190,7 @@ jobs:
           <body>
             <main>
               <span class="badge">v${pkg.version} · Auto-Updating</span>
-              <h1>Messenger Enhancer</h1>
+              <img class="brand-logo" src="./logo.svg" alt="Messenger Enhancer" />
               <p>${pkg.description}</p>
               <div class="actions">
                 <a class="btn primary" href="./install.user.js">
@@ -225,8 +234,12 @@ jobs:
           cp dist/install.user.js .
           cp dist/install.meta.js .
           cp dist/index.html .
+          cp dist/favicon.ico .
+          cp dist/favicon.svg .
+          cp dist/apple-touch-icon.png .
+          cp dist/logo.svg .
           cp dist/.nojekyll .
-          git add messenger-enhancer.user.js messenger-enhancer.meta.js install.user.js install.meta.js index.html .nojekyll
+          git add messenger-enhancer.user.js messenger-enhancer.meta.js install.user.js install.meta.js index.html favicon.ico favicon.svg apple-touch-icon.png logo.svg .nojekyll
           git commit -m "chore(dist): publish ${{ github.ref_name }}"
           git push origin HEAD:refs/heads/dist --force
 
