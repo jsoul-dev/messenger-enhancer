@@ -13,5 +13,5 @@
 - [ ] `npm run format` has been run on modified files
 - [ ] Trusted Types CSP compliant — no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `document.write` (DOM built via `h()` / `svgIcon()` in `src/utils/dom.ts`)
 - [ ] Non-destructive to Facebook's React DOM (no moving, reordering, or mutating React-owned nodes/text)
-- [ ] Tested on `facebook.com/messages` (and verified in both light & dark mode if UI-facing) in Violentmonkey and/or Tampermonkey
+- [ ] Tested on `facebook.com/messages` (standard/E2EE threads, light & dark mode if UI-facing, and inert on non-Messenger `facebook.com` pages) in Violentmonkey and/or Tampermonkey
 - [ ] Updated `CHANGELOG.md` (if user-facing)
