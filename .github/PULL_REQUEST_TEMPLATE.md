@@ -6,10 +6,6 @@
 
 -
 
-## Screenshots (if UI / theme change)
-
-<!-- Add before/after screenshots for visual or layout changes (light & dark mode if applicable). -->
-
 ## Verification
 
 - [ ] `npm test` passes
