@@ -7,7 +7,7 @@
   - **Small-size / favicon cut**: `messenger-enhancer-symbol-small.svg` (wider spark cutout & reinforced tail for `16–24 px` rendering)
   - **Thinned reversed symbol**: `messenger-enhancer-symbol-reversed.svg` (pure white `#FFFFFF`, optically thinned ~3% to counter dark-background irradiation)
   - **App icons**: `messenger-enhancer-symbol-app-icon.svg` (white on Facebook Blue tile) · `messenger-enhancer-app-icon-dark.svg` (Facebook Blue on Obsidian tile)
-  - **Horizontal lockups** *(outlined paths, zero `<text>`)*: `messenger-enhancer-horizontal.svg` (light mode) · `messenger-enhancer-horizontal-dark.svg` (dark mode)
+  - **Horizontal lockups** *(outlined paths, zero `<text>`)*: `messenger-enhancer-horizontal.svg` (light mode) · `messenger-enhancer-horizontal-dark.svg` (dark mode) · `messenger-enhancer-horizontal-adaptive.svg` (auto-adapting via `@media (prefers-color-scheme: dark)` for `<img>`-only embeds like Greasy Fork)
   - **Stacked lockups**: `messenger-enhancer-stacked.svg` · `messenger-enhancer-stacked-dark.svg`
   - **Wordmark only**: `messenger-enhancer-wordmark.svg` · `messenger-enhancer-wordmark-dark.svg`
   - **One-colour masters**: `*-black.svg`, `*-white.svg`, `*-mono-0866ff.svg`, `*-mono-0c0d12.svg`

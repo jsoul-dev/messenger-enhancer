@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./brand/logo/messenger-enhancer-horizontal-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./brand/logo/messenger-enhancer-horizontal.svg" />
-    <img alt="Messenger Enhancer" src="./brand/logo/messenger-enhancer-horizontal.svg" width="380" />
+    <img alt="Messenger Enhancer" src="./brand/logo/messenger-enhancer-horizontal-adaptive.svg" width="380" />
   </picture>
 
   <p><strong>A modern visual redesign and power-user productivity suite for Facebook Messenger (<code>facebook.com/messages</code>).</strong></p>
